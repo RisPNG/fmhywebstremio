@@ -3,43 +3,6 @@ import type { SourceRegistryState } from './source-registry';
 export const deploymentSourceRegistry: SourceRegistryState = {
   records: [
     {
-      id: 'atlantic:atlantic.bz',
-      canonicalDomain: 'atlantic.bz',
-      aliases: [],
-      fmhy: {
-        name: 'Atlantic',
-        section: '▷ Android TV / Firestick',
-        tags: [],
-        firstSeenAt: new Date(0),
-        lastSeenAt: new Date(0),
-      },
-      family: {
-        id: 'atlantic',
-        confidence: 1,
-        evidence: [
-          {
-            type: 'script-signature',
-            fingerprint: 'atlantic-brand',
-          },
-          {
-            type: 'dom-shape',
-            fingerprint: 'atlantic-title',
-          },
-          {
-            type: 'asset-path',
-            value: 'atlantic-vite-client',
-          },
-        ],
-        lastProbedAt: new Date(0),
-      },
-      probe: {
-        outcome: 'matched',
-        observedAt: new Date(0),
-        finalUrl: 'https://atlantic.bz/',
-      },
-      status: 'supported',
-    },
-    {
       id: 'bilibili:bilibili.com',
       canonicalDomain: 'bilibili.tv',
       aliases: [
@@ -82,6 +45,45 @@ export const deploymentSourceRegistry: SourceRegistryState = {
         outcome: 'matched',
         observedAt: new Date(0),
         finalUrl: 'https://www.bilibili.tv/',
+      },
+      status: 'supported',
+    },
+    {
+      id: 'bingebang:bingebang.sx',
+      canonicalDomain: 'bingebang.sx',
+      aliases: [],
+      fmhy: {
+        name: 'BingeBang',
+        section: '▷ Stream Aggregators',
+        tags: [
+          'recommended',
+        ],
+        firstSeenAt: new Date(0),
+        lastSeenAt: new Date(0),
+      },
+      family: {
+        id: 'bingebang',
+        confidence: 1,
+        evidence: [
+          {
+            type: 'script-signature',
+            fingerprint: 'bingebang-client',
+          },
+          {
+            type: 'api-shape',
+            fingerprint: 'bingebang-explore-search',
+          },
+          {
+            type: 'route-shape',
+            value: '/movie|tv/watch/{slug}',
+          },
+        ],
+        lastProbedAt: new Date(0),
+      },
+      probe: {
+        outcome: 'matched',
+        observedAt: new Date(0),
+        finalUrl: 'https://bingebang.sx/',
       },
       status: 'supported',
     },
@@ -249,12 +251,6 @@ export const deploymentSourceRegistry: SourceRegistryState = {
         firstSeenAt: new Date(0),
         lastSeenAt: new Date(0),
       },
-      probe: {
-        outcome: 'matched',
-        observedAt: new Date(0),
-        finalUrl: 'https://111flix.net/',
-      },
-      status: 'supported',
       family: {
         id: 'sixty-seven-movies',
         confidence: 1,
@@ -274,21 +270,27 @@ export const deploymentSourceRegistry: SourceRegistryState = {
         ],
         lastProbedAt: new Date(0),
       },
+      probe: {
+        outcome: 'matched',
+        observedAt: new Date(0),
+        finalUrl: 'https://111flix.net/',
+      },
+      status: 'supported',
     },
   ],
   health: [
     {
-      sourceId: 'atlantic:atlantic.bz',
+      sourceId: 'bilibili:bilibili.com',
       lastOutcome: 'healthy',
       recentSuccesses: 3,
       recentFailures: 0,
       observedAt: new Date(0),
     },
     {
-      sourceId: 'bilibili:bilibili.com',
+      sourceId: 'bingebang:bingebang.sx',
       lastOutcome: 'healthy',
-      recentSuccesses: 3,
-      recentFailures: 0,
+      recentSuccesses: 5,
+      recentFailures: 2,
       observedAt: new Date(0),
     },
     {
@@ -322,8 +324,8 @@ export const deploymentSourceRegistry: SourceRegistryState = {
     {
       sourceId: 'sweetfox:111flix.net',
       lastOutcome: 'healthy',
-      recentSuccesses: 2,
-      recentFailures: 1,
+      recentSuccesses: 3,
+      recentFailures: 0,
       observedAt: new Date(0),
     },
   ],
