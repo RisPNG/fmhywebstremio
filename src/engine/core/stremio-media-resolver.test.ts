@@ -62,6 +62,18 @@ describe('StremioMediaResolver', () => {
     expect((services.request as jest.Mock).mock.calls[1]).toEqual([expect.objectContaining({ headers: { authorization: 'Bearer fixture-token' }, expectedContent: 'json' }), controller.signal]);
   });
 
+  test.each([{ token: 'fixture-token', resolved: true }, { token: '', resolved: false }])('finds the TMDB ID of an IMDb title Cinemeta has not mapped when a token is $token', async ({ token, resolved }) => {
+    const services: RequestServices = { request: jest.fn(async (request): Promise<ExtractionResponse> => {
+      const payload = request.url.hostname === 'v3-cinemeta.strem.io' ? { meta: { name: 'Spilt Gravy on Rice', releaseInfo: '2015' } } : request.url.pathname === '/3/find/tt2583428' ? { movie_results: [{ id: 985416 }], tv_results: [] } : { id: 985416, title: 'Spilt Gravy on Rice', release_date: '2022-06-09' };
+      const body = JSON.stringify(payload);
+      return { status: 200, headers: {}, body: Buffer.from(body), finalUrl: request.url, redirectChain: [], truncated: false, timing: { startedAt: new Date(0), elapsedMs: 1 }, text: () => body, json: () => payload };
+    }) };
+    const result = new StremioMediaResolver(services, token).resolve({ type: 'movie', imdbId: 'tt2583428' }, new AbortController().signal);
+    if (resolved) await expect(result).resolves.toEqual({ type: 'movie', imdbId: 'tt2583428', canonicalId: 'tmdb:985416', tmdbId: 985416, title: 'Spilt Gravy on Rice', year: 2022 });
+    else await expect(result).rejects.toThrow('Media metadata was not found for tt2583428');
+    expect((services.request as jest.Mock).mock.calls.map(([request]) => request.url.href)).toEqual(resolved ? ['https://v3-cinemeta.strem.io/meta/movie/tt2583428.json', 'https://api.themoviedb.org/3/find/tt2583428?external_source=imdb_id', 'https://api.themoviedb.org/3/movie/985416'] : ['https://v3-cinemeta.strem.io/meta/movie/tt2583428.json']);
+  });
+
   test('loads direct TMDB requests through the same canonical metadata stage', async () => {
     const payload = { id: 256695, name: 'Regular Show: The Lost Tapes', first_air_date: '2026-05-11' };
     const body = JSON.stringify(payload);

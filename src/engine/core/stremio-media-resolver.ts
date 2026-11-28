@@ -2,6 +2,7 @@ import type { MediaIdentity, MediaRequest, RequestServices } from './models';
 import type { MediaResolver } from './runtime-stream-engine';
 
 interface TmdbTitle { id: number; title?: string; name?: string; release_date?: string; first_air_date?: string }
+interface TmdbFindResponse { movie_results?: readonly { id: number }[]; tv_results?: readonly { id: number }[] }
 interface CinemetaResponse { meta?: { name?: string; releaseInfo?: string; moviedb_id?: number; videos?: readonly { season?: number; episode?: number; title?: string }[] } }
 
 export class StremioMediaResolver implements MediaResolver {
@@ -14,14 +15,15 @@ export class StremioMediaResolver implements MediaResolver {
       const kind = request.type === 'movie' ? 'movie' : 'series';
       const response = await this.services.request({ url: new URL(`https://v3-cinemeta.strem.io/meta/${kind}/${request.imdbId}.json`), expectedContent: 'json' }, signal);
       const meta = (response.json() as CinemetaResponse).meta;
-      if (!meta?.name || !meta.moviedb_id) throw new Error(`Media metadata was not found for ${request.imdbId}`);
+      const tmdbId = meta?.moviedb_id ?? (this.tmdbAccessToken ? ((await this.services.request({ url: new URL(`https://api.themoviedb.org/3/find/${request.imdbId}?external_source=imdb_id`), headers: { authorization: `Bearer ${this.tmdbAccessToken}` }, expectedContent: 'json' }, signal)).json() as TmdbFindResponse)[request.type === 'movie' ? 'movie_results' : 'tv_results']?.[0]?.id : undefined);
+      if (!meta?.name || !tmdbId) throw new Error(`Media metadata was not found for ${request.imdbId}`);
       const year = meta.releaseInfo?.match(/^\d{4}/)?.[0];
       const episodes = (meta.videos ?? []).flatMap((video) => {
         if (typeof video.season !== 'number' || !Number.isInteger(video.season) || video.season <= 0 || typeof video.episode !== 'number' || !Number.isInteger(video.episode) || video.episode <= 0) return [];
         const title = typeof video.title === 'string' ? video.title.trim() : '';
         return [{ season: video.season, episode: video.episode, ...(title && { title }) }];
       });
-      identity = { ...request, tmdbId: meta.moviedb_id, title: meta.name, ...(year && { year: Number(year) }), ...(episodes.length && { episodes }) };
+      identity = { ...request, tmdbId, title: meta.name, ...(year && { year: Number(year) }), ...(episodes.length && { episodes }) };
     }
     if (!identity.tmdbId) throw new Error('Media metadata was not found for the request');
     const canonicalId = `tmdb:${identity.tmdbId}`;
