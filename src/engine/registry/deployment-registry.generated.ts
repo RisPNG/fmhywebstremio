@@ -125,43 +125,6 @@ export const deploymentSourceRegistry: SourceRegistryState = {
       status: 'supported',
     },
     {
-      id: 'cineruv:cineruv.website',
-      canonicalDomain: 'cineruv.website',
-      aliases: [],
-      fmhy: {
-        name: 'cineruv',
-        section: '▷ Stream Aggregators',
-        tags: [],
-        firstSeenAt: new Date(0),
-        lastSeenAt: new Date(0),
-      },
-      family: {
-        id: 'cineruv',
-        confidence: 1,
-        evidence: [
-          {
-            type: 'script-signature',
-            fingerprint: 'cineruv-brand',
-          },
-          {
-            type: 'dom-shape',
-            fingerprint: 'cineruv-catalog-identity',
-          },
-          {
-            type: 'asset-path',
-            value: 'cineruv-vite-client',
-          },
-        ],
-        lastProbedAt: new Date(0),
-      },
-      probe: {
-        outcome: 'matched',
-        observedAt: new Date(0),
-        finalUrl: 'https://cineruv.website/',
-      },
-      status: 'supported',
-    },
-    {
       id: 'kkphim:kkphim.com',
       canonicalDomain: 'kkphim.com',
       aliases: [
@@ -238,6 +201,46 @@ export const deploymentSourceRegistry: SourceRegistryState = {
       status: 'supported',
     },
     {
+      id: 'movienerds:movienerds.site',
+      canonicalDomain: 'movienerds.site',
+      aliases: [
+        'vidflix.live',
+        'movieplex.online',
+      ],
+      fmhy: {
+        name: 'MovieNerds',
+        section: '▷ Stream Aggregators',
+        tags: [],
+        firstSeenAt: new Date(0),
+        lastSeenAt: new Date(0),
+      },
+      family: {
+        id: 'movienerds',
+        confidence: 1,
+        evidence: [
+          {
+            type: 'script-signature',
+            fingerprint: 'movienerds-brand',
+          },
+          {
+            type: 'script-signature',
+            fingerprint: 'movienerds-canonical-host',
+          },
+          {
+            type: 'dom-shape',
+            fingerprint: 'movienerds-vite-client',
+          },
+        ],
+        lastProbedAt: new Date(0),
+      },
+      probe: {
+        outcome: 'matched',
+        observedAt: new Date(0),
+        finalUrl: 'https://movienerds.site/',
+      },
+      status: 'supported',
+    },
+    {
       id: 'sweetfox:111flix.net',
       canonicalDomain: '111flix.net',
       aliases: [
@@ -289,19 +292,12 @@ export const deploymentSourceRegistry: SourceRegistryState = {
     {
       sourceId: 'bingebang:bingebang.sx',
       lastOutcome: 'healthy',
-      recentSuccesses: 5,
-      recentFailures: 2,
-      observedAt: new Date(0),
-    },
-    {
-      sourceId: 'cinefork:cinefork.net',
-      lastOutcome: 'healthy',
-      recentSuccesses: 3,
+      recentSuccesses: 7,
       recentFailures: 0,
       observedAt: new Date(0),
     },
     {
-      sourceId: 'cineruv:cineruv.website',
+      sourceId: 'cinefork:cinefork.net',
       lastOutcome: 'healthy',
       recentSuccesses: 3,
       recentFailures: 0,
@@ -317,6 +313,13 @@ export const deploymentSourceRegistry: SourceRegistryState = {
     {
       sourceId: 'milkbox:milkbox.fyi',
       lastOutcome: 'healthy',
+      recentSuccesses: 2,
+      recentFailures: 1,
+      observedAt: new Date(0),
+    },
+    {
+      sourceId: 'movienerds:movienerds.site',
+      lastOutcome: 'healthy',
       recentSuccesses: 3,
       recentFailures: 0,
       observedAt: new Date(0),
@@ -324,8 +327,8 @@ export const deploymentSourceRegistry: SourceRegistryState = {
     {
       sourceId: 'sweetfox:111flix.net',
       lastOutcome: 'healthy',
-      recentSuccesses: 3,
-      recentFailures: 0,
+      recentSuccesses: 2,
+      recentFailures: 1,
       observedAt: new Date(0),
     },
   ],
