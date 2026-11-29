@@ -123,7 +123,25 @@ export class HlsRelayController {
       return;
     }
     try {
-      await pipeline(Readable.fromWeb(upstream.body), res);
+      const chunks = Readable.fromWeb(upstream.body)[Symbol.asyncIterator]();
+      let head = Buffer.alloc(0);
+      if (upstream.ok && resource.kind === 'segment' && resource.format === 'mpegts') {
+        while (head.length < 4096) {
+          const next = await chunks.next();
+          if (next.done) break;
+          head = Buffer.concat([head, next.value]);
+        }
+        const start = head.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) ? head.findIndex((byte, index) => byte === 0x47 && head[index + 188] === 0x47 && head[index + 376] === 0x47) : 0;
+        if (start > 0) {
+          head = head.subarray(start);
+          const length = upstream.headers.get('content-length');
+          if (length) res.setHeader('content-length', String(Number(length) - start));
+        }
+      }
+      await pipeline(Readable.from((async function* () {
+        if (head.length) yield head;
+        yield* chunks;
+      })()), res);
     } catch {
       if (!res.headersSent) res.status(502).send('Upstream media transfer failed');
     }

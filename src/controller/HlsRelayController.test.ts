@@ -157,6 +157,20 @@ describe('media relay controller', () => {
     expect(fetchUpstream.mock.calls.every(([, options]) => (options?.headers as Record<string, string>)['referer'] === 'https://player.test/')).toBe(true);
   });
 
+  test('removes an image header placed before transport stream packets', async () => {
+    const packets = Buffer.concat(Array.from({ length: 4 }, (_, index) => Buffer.concat([Buffer.from([0x47, 0x40, 0x11, 0x10 + index]), Buffer.alloc(184, index)])));
+    const image = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(104, 0x47), Buffer.from('IEND'), Buffer.alloc(4, 0xae)]);
+    jest.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const response = new Response(Buffer.concat([image, packets]), { headers: { 'content-type': 'image/png', 'content-length': String(image.length + packets.length) } });
+      Object.defineProperty(response, 'url', { value: (input as URL).href });
+      return response;
+    });
+    const media = await requestRelay(relay.createUrl(origin, { url: new URL('https://cdn.test/first.png'), resource: { kind: 'segment', format: 'mpegts' } }), { method: 'GET' });
+    expect(media.headers['content-type']).toBe('video/mp2t');
+    expect(media.headers['content-length']).toBe(String(packets.length));
+    expect(media.body).toEqual(packets);
+  });
+
   test('keeps initialization data and fMP4 fragments distinct, including partial and preload resources', async () => {
     const playlist = '#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXT-X-MAP:URI="init.png",BYTERANGE="32@0"\n#EXT-X-PART:DURATION=0.5,URI="part.jpg"\n#EXT-X-PRELOAD-HINT:TYPE=PART,URI="next-part"\n#EXT-X-PRELOAD-HINT:TYPE=MAP,URI="next-init"\n#EXTINF:6,\nfragment\n#EXT-X-ENDLIST\n';
     const fetchUpstream = jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, options) => {
