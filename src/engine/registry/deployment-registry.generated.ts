@@ -49,45 +49,6 @@ export const deploymentSourceRegistry: SourceRegistryState = {
       status: 'supported',
     },
     {
-      id: 'bingebang:bingebang.sx',
-      canonicalDomain: 'bingebang.sx',
-      aliases: [],
-      fmhy: {
-        name: 'BingeBang',
-        section: '▷ Stream Aggregators',
-        tags: [
-          'recommended',
-        ],
-        firstSeenAt: new Date(0),
-        lastSeenAt: new Date(0),
-      },
-      family: {
-        id: 'bingebang',
-        confidence: 1,
-        evidence: [
-          {
-            type: 'script-signature',
-            fingerprint: 'bingebang-client',
-          },
-          {
-            type: 'api-shape',
-            fingerprint: 'bingebang-explore-search',
-          },
-          {
-            type: 'route-shape',
-            value: '/movie|tv/watch/{slug}',
-          },
-        ],
-        lastProbedAt: new Date(0),
-      },
-      probe: {
-        outcome: 'matched',
-        observedAt: new Date(0),
-        finalUrl: 'https://bingebang.sx/',
-      },
-      status: 'supported',
-    },
-    {
       id: 'cinefork:cinefork.net',
       canonicalDomain: 'cinefork.net',
       aliases: [],
@@ -290,17 +251,10 @@ export const deploymentSourceRegistry: SourceRegistryState = {
       observedAt: new Date(0),
     },
     {
-      sourceId: 'bingebang:bingebang.sx',
-      lastOutcome: 'healthy',
-      recentSuccesses: 7,
-      recentFailures: 0,
-      observedAt: new Date(0),
-    },
-    {
       sourceId: 'cinefork:cinefork.net',
       lastOutcome: 'healthy',
-      recentSuccesses: 3,
-      recentFailures: 0,
+      recentSuccesses: 2,
+      recentFailures: 1,
       observedAt: new Date(0),
     },
     {
@@ -327,8 +281,8 @@ export const deploymentSourceRegistry: SourceRegistryState = {
     {
       sourceId: 'sweetfox:111flix.net',
       lastOutcome: 'healthy',
-      recentSuccesses: 2,
-      recentFailures: 1,
+      recentSuccesses: 3,
+      recentFailures: 0,
       observedAt: new Date(0),
     },
   ],
