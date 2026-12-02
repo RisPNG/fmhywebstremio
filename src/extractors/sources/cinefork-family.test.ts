@@ -28,6 +28,11 @@ describe('Cinefork source family', () => {
     if (path === '/') return response(request.url, fixture('home.html'));
     if (path === '/wasm/crypto.wasm') return binaryResponse(request.url, wasm);
     if (path.startsWith('/assets/')) return response(request.url, overrides['client.txt'] as string ?? fixture('client.txt'));
+    if (request.url.hostname === 'play.xpass.top') {
+      const playlist = overrides['xpass-playlist'] ?? fixture('xpass-playlist.json');
+      if (playlist instanceof TransportFailure) throw playlist;
+      return response(request.url, playlist);
+    }
     const server = path.split('/')[3] as string;
     const provider = ({ zeus: 'vidfast', triton: 'vidfast', ares: 'lordflix', helios: 'xpass', talos: 'vidrock' } as Readonly<Record<string, string>>)[server] ?? server;
     const name = `${provider}-${path.includes('/movie/') ? 'inception' : 'breaking-bad-s05e16'}.json`;
@@ -49,9 +54,9 @@ describe('Cinefork source family', () => {
     const services = servicesFor();
     const result = await new CineforkFamily().discoverMedia(movie, source, services, signal);
     if (result.type !== 'streams') throw new Error('Expected Cinefork streams');
-    expect(result.streams.map(stream => stream.hostExtractor)).toEqual(['zeus-api', 'ares-api', 'chimera-api', 'chimera-api', 'triton-api', 'helios-api', 'talos-api']);
+    expect(result.streams.map(stream => stream.hostExtractor)).toEqual(['zeus-api', 'ares-api', 'chimera-api', 'chimera-api', 'triton-api', 'helios-api', 'xpass-player', 'talos-api']);
     expect(result.streams.every(stream => stream.protocol === 'hls' && stream.delivery === 'relayed' && stream.sourceId === source.id && stream.sourceExtractor === 'cinefork')).toBe(true);
-    expect(result.streams.map(stream => stream.url.hostname)).toEqual(['proxy.cinextream.cc', 'proxy.cinextream.cc', 'noisy-feather-adb6.ryklcd0086.workers.dev', 'noisy-feather-adb6.ryklcd0086.workers.dev', 'proxy.cinextream.cc', 'proxy.cinextream.cc', 'proxy.cinextream.cc']);
+    expect(result.streams.map(stream => stream.url.hostname)).toEqual(['proxy.cinextream.cc', 'proxy.cinextream.cc', 'noisy-feather-adb6.ryklcd0086.workers.dev', 'noisy-feather-adb6.ryklcd0086.workers.dev', 'proxy.cinextream.cc', 'proxy.cinextream.cc', 'tik.1x2.space', 'proxy.cinextream.cc']);
     expect(result.streams[0]?.headers).toEqual({ origin: 'https://cinefork.net', referer: 'https://cinefork.net/' });
     expect(result.streams.find(stream => stream.hostExtractor === 'talos-api')?.language).toBe('English');
     expect(result.streams.find(stream => stream.hostExtractor === 'helios-api')?.language).toBeUndefined();
@@ -63,7 +68,18 @@ describe('Cinefork source family', () => {
       '/api/ext/talos/api/movie/27205?server=orion&worker=1&data=en',
       '/api/ext/triton/api/movie/27205?server=2&worker=1&data=en',
       '/api/ext/zeus/api/movie/27205?server=1&worker=1&data=en',
+      '/mdata/FhSRJyc1bW9UFomkT1gzTq/1/playlist.json',
     ]);
+  });
+
+  test('plays the selected xpass server directly with the xpass player identity and keeps the proxied sources when it fails', async () => {
+    const result = await new CineforkFamily().discoverMedia(movie, source, servicesFor(), signal);
+    if (result.type !== 'streams') throw new Error('Expected Cinefork streams');
+    expect(result.streams.find(stream => stream.hostExtractor === 'xpass-player')).toMatchObject({ url: new URL(JSON.parse(fixture('xpass-playlist.json')).playlist[0].sources[0].file), headers: { origin: 'https://play.xpass.top', referer: 'https://play.xpass.top/' } });
+    const blocked = await new CineforkFamily().discoverMedia(movie, source, servicesFor({ 'xpass-playlist': failure('HTTP_SERVER_ERROR', new URL('https://play.xpass.top/')) }), signal);
+    if (blocked.type !== 'streams') throw new Error('Expected Cinefork streams');
+    expect(blocked.streams.map(stream => stream.hostExtractor)).toContain('helios-api');
+    expect(blocked.streams.map(stream => stream.hostExtractor)).not.toContain('xpass-player');
   });
 
   test('decrypts enveloped provider responses with the key declared by the crypto module', async () => {
@@ -82,7 +98,7 @@ describe('Cinefork source family', () => {
     const services = servicesFor();
     const result = await new CineforkFamily().discoverMedia(episode, source, services, signal);
     if (result.type !== 'streams') throw new Error('Expected Cinefork streams');
-    expect(new Set(result.streams.map(stream => stream.hostExtractor))).toEqual(new Set(['zeus-api', 'ares-api', 'chimera-api', 'triton-api', 'helios-api', 'talos-api']));
+    expect(new Set(result.streams.map(stream => stream.hostExtractor))).toEqual(new Set(['zeus-api', 'ares-api', 'chimera-api', 'triton-api', 'helios-api', 'xpass-player', 'talos-api']));
     expect(requested(services).map(url => url.pathname)).toContain('/api/ext/helios/tv/1396/5/16');
     expect(requested(services).map(url => url.pathname)).toContain('/api/ext/chimera/api/tv/1396/5/16');
     const original = JSON.parse(fixture('vidfast-breaking-bad-s05e16.json')) as object;

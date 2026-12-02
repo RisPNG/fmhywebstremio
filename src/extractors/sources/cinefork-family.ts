@@ -17,7 +17,8 @@ interface CineforkPlayback {
   url?: string;
   playlist?: string;
   sources?: readonly { url?: string; file?: string; type?: string; quality?: string; language?: string }[];
-  servers?: readonly { url?: string; type?: string }[];
+  servers?: readonly { name?: string; url?: string; type?: string }[];
+  selectedServer?: string;
 }
 
 const supportedResponseTypes = ['vidfast', 'xpass', 'sources', 'lordflix', 'cipher'];
@@ -101,6 +102,14 @@ export class CineforkFamily implements SourceFamily {
         const height = Number(entry.quality?.match(/\d+/)?.[0]);
         return [{ url: new URL(entry.url, response.finalUrl), protocol: 'hls' as const, delivery: 'relayed' as const, headers: { origin: home.finalUrl.origin, referer: home.finalUrl.href }, ...(entry.language && { language: entry.language }), ...(height > 0 && { declaredResolution: { width: Math.round(height * 16 / 9), height } }), ...(entry.quality && { label: entry.quality }), sourceId: source.id, sourceExtractor: this.id, hostExtractor: `${provider}-api`, discoveredAt: new Date() }];
       });
+      const xpassServer = server[4] === 'xpass' ? payload.servers?.find(entry => entry.name === payload.selectedServer && entry.url) ?? payload.servers?.find(entry => entry.url) : undefined;
+      if (xpassServer?.url) {
+        const playlistUrl = new URL(xpassServer.url, response.finalUrl);
+        const playlist = await services.request({ url: playlistUrl, expectedContent: 'json', referrer: home.finalUrl, timeoutMs: 15000, stateScope: { kind: 'host', key: playlistUrl.hostname } }, signal).then(result => result.json() as { playlist?: readonly { sources?: readonly { file?: string; type?: string }[] }[] }, () => undefined);
+        for (const entry of playlist?.playlist?.flatMap(item => item.sources ?? []) ?? []) {
+          if (entry.file && entry.type === 'hls') streams.push({ url: new URL(entry.file, playlistUrl), protocol: 'hls', delivery: 'relayed', headers: { origin: playlistUrl.origin, referer: `${playlistUrl.origin}/` }, sourceId: source.id, sourceExtractor: this.id, hostExtractor: 'xpass-player', discoveredAt: new Date() });
+        }
+      }
       return streams.length ? { type: 'streams', streams } : { type: 'empty', reason: 'no-streams' };
     }));
     const streams = results.flatMap(result => result.status === 'fulfilled' && result.value.type === 'streams' ? result.value.streams : []);

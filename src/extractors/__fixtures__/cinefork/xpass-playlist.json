@@ -1,0 +1,15 @@
+{
+  "playlist": [
+    {
+      "sources": [
+        {
+          "file": "https://tik.1x2.space/playlist/LSpGTtGS_nGR3N0r8BvFDWvgooIx8neEtt2G2SloAYNT-tojHfjPpZamR1ZWBnFkrxqZqA/master.m3u8",
+          "type": "hls",
+          "label": "TIK 2",
+          "id": "FhSRJyc1bW9UFomkT1gzTq"
+        }
+      ]
+    }
+  ],
+  "safarihlsjs": true
+}
