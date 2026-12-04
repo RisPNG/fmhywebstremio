@@ -21,7 +21,7 @@ describe('AniCine source family', () => {
   beforeEach(() => {
     fixtures = Object.fromEntries(['home.html', 'watch.html', 'players.txt', 'search-movie.json', 'search-series.json', 'search-anime.json', 'search-absent.json', 'series.json', 'anime.json'].map(name => [name, readFileSync(resolve(__dirname, '../__fixtures__/anicine', name), 'utf8')]));
     host = { discover: jest.fn(async (): Promise<ExtractionResult> => ({ type: 'empty', reason: 'no-streams' })) };
-    xpass = { discover: jest.fn(async (): Promise<ExtractionResult> => ({ type: 'empty', reason: 'no-streams' })) };
+    xpass = { discover: jest.fn(async (): Promise<ExtractionResult> => ({ type: 'empty', reason: 'no-streams' })), discoverServers: jest.fn() };
     services = { request: jest.fn(async (request: ExtractionRequest) => {
       const path = request.url.searchParams.get('path');
       const query = request.url.searchParams.get('query');

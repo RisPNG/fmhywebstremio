@@ -3,6 +3,7 @@ import * as cheerio from 'cheerio';
 import type { ExtractionResponse, ExtractionResult, FamilyEvidence, MediaIdentity, RequestServices, SourceRecord, StreamCandidate } from '../../engine/core/models';
 import type { FamilyMatch, SourceFamily, SourceProbeSnapshot } from '../../engine/health';
 import { TransportFailure } from '../../engine/transport/transport-director';
+import { type XpassHostArchitecture, XpassPlayerHostArchitecture } from '../hosts/xpass-host-architecture';
 
 interface CineforkPlayback {
   id?: string | number;
@@ -61,6 +62,8 @@ function readPlayback(response: ExtractionResponse, key: Buffer): CineforkPlayba
 export class CineforkFamily implements SourceFamily {
   public readonly id = 'cinefork';
 
+  public constructor(private readonly xpass: XpassHostArchitecture = new XpassPlayerHostArchitecture()) {}
+
   public classify(_source: SourceRecord, snapshot: SourceProbeSnapshot): FamilyMatch | null {
     const $ = cheerio.load(snapshot.htmlSample ?? '');
     const evidence: FamilyEvidence[] = [];
@@ -102,13 +105,10 @@ export class CineforkFamily implements SourceFamily {
         const height = Number(entry.quality?.match(/\d+/)?.[0]);
         return [{ url: new URL(entry.url, response.finalUrl), protocol: 'hls' as const, delivery: 'relayed' as const, headers: { origin: home.finalUrl.origin, referer: home.finalUrl.href }, ...(entry.language && { language: entry.language }), ...(height > 0 && { declaredResolution: { width: Math.round(height * 16 / 9), height } }), ...(entry.quality && { label: entry.quality }), sourceId: source.id, sourceExtractor: this.id, hostExtractor: `${provider}-api`, discoveredAt: new Date() }];
       });
-      const xpassServer = server[4] === 'xpass' ? payload.servers?.find(entry => entry.name === payload.selectedServer && entry.url) ?? payload.servers?.find(entry => entry.url) : undefined;
-      if (xpassServer?.url) {
-        const playlistUrl = new URL(xpassServer.url, response.finalUrl);
-        const playlist = await services.request({ url: playlistUrl, expectedContent: 'json', referrer: home.finalUrl, timeoutMs: 15000, stateScope: { kind: 'host', key: playlistUrl.hostname } }, signal).then(result => result.json() as { playlist?: readonly { sources?: readonly { file?: string; type?: string }[] }[] }, () => undefined);
-        for (const entry of playlist?.playlist?.flatMap(item => item.sources ?? []) ?? []) {
-          if (entry.file && entry.type === 'hls') streams.push({ url: new URL(entry.file, playlistUrl), protocol: 'hls', delivery: 'relayed', headers: { origin: playlistUrl.origin, referer: `${playlistUrl.origin}/` }, sourceId: source.id, sourceExtractor: this.id, hostExtractor: 'xpass-player', discoveredAt: new Date() });
-        }
+      const xpassServers = server[4] === 'xpass' ? [...(payload.servers ?? [])].filter(entry => entry.url).sort((a, b) => Number(b.name === payload.selectedServer) - Number(a.name === payload.selectedServer)).filter((entry, index, all) => all.findIndex(other => other.name?.split(' ')[0] === entry.name?.split(' ')[0]) === index) : [];
+      if (xpassServers[0]?.url) {
+        const direct = await this.xpass.discoverServers(xpassServers, new URL('/', new URL(xpassServers[0].url, response.finalUrl)), source.id, this.id, services, signal).catch(() => undefined);
+        if (direct?.type === 'streams') streams.push(...direct.streams);
       }
       return streams.length ? { type: 'streams', streams } : { type: 'empty', reason: 'no-streams' };
     }));

@@ -54,9 +54,9 @@ describe('Cinefork source family', () => {
     const services = servicesFor();
     const result = await new CineforkFamily().discoverMedia(movie, source, services, signal);
     if (result.type !== 'streams') throw new Error('Expected Cinefork streams');
-    expect(result.streams.map(stream => stream.hostExtractor)).toEqual(['zeus-api', 'ares-api', 'chimera-api', 'chimera-api', 'triton-api', 'helios-api', 'xpass-player', 'talos-api']);
+    expect(result.streams.map(stream => stream.hostExtractor)).toEqual(['zeus-api', 'ares-api', 'chimera-api', 'chimera-api', 'triton-api', 'helios-api', 'xpass-player', 'xpass-player', 'talos-api']);
     expect(result.streams.every(stream => stream.protocol === 'hls' && stream.delivery === 'relayed' && stream.sourceId === source.id && stream.sourceExtractor === 'cinefork')).toBe(true);
-    expect(result.streams.map(stream => stream.url.hostname)).toEqual(['proxy.cinextream.cc', 'proxy.cinextream.cc', 'noisy-feather-adb6.ryklcd0086.workers.dev', 'noisy-feather-adb6.ryklcd0086.workers.dev', 'proxy.cinextream.cc', 'proxy.cinextream.cc', 'tik.1x2.space', 'proxy.cinextream.cc']);
+    expect(result.streams.map(stream => stream.url.hostname)).toEqual(['proxy.cinextream.cc', 'proxy.cinextream.cc', 'noisy-feather-adb6.ryklcd0086.workers.dev', 'noisy-feather-adb6.ryklcd0086.workers.dev', 'proxy.cinextream.cc', 'proxy.cinextream.cc', 'tik.1x2.space', 'tik.1x2.space', 'proxy.cinextream.cc']);
     expect(result.streams[0]?.headers).toEqual({ origin: 'https://cinefork.net', referer: 'https://cinefork.net/' });
     expect(result.streams.find(stream => stream.hostExtractor === 'talos-api')?.language).toBe('English');
     expect(result.streams.find(stream => stream.hostExtractor === 'helios-api')?.language).toBeUndefined();
@@ -69,13 +69,18 @@ describe('Cinefork source family', () => {
       '/api/ext/triton/api/movie/27205?server=2&worker=1&data=en',
       '/api/ext/zeus/api/movie/27205?server=1&worker=1&data=en',
       '/mdata/FhSRJyc1bW9UFomkT1gzTq/1/playlist.json',
+      '/vip/fClFHYaU_SyR24gq9BvFCjniooM183qEsYrT2ixoBYZU8dkrUo8zIRf0NtQ16r6gfLL5-Q/1/playlist.json',
     ]);
   });
 
-  test('plays the selected xpass server directly with the xpass player identity and keeps the proxied sources when it fails', async () => {
-    const result = await new CineforkFamily().discoverMedia(movie, source, servicesFor(), signal);
+  test('plays one xpass server of each group directly, starting with the selected one, and keeps the proxied sources when they fail', async () => {
+    const payload = JSON.parse(fixture('xpass-inception.json')) as { servers: { name: string; url: string }[] };
+    const servers = [payload.servers[0], { name: 'TIK 2', url: 'https://play.xpass.top/mdata/second/1/playlist.json' }, payload.servers[1]];
+    const services = servicesFor({ xpass: JSON.stringify({ ...payload, selectedServer: 'VIP 1', servers }) });
+    const result = await new CineforkFamily().discoverMedia(movie, source, services, signal);
     if (result.type !== 'streams') throw new Error('Expected Cinefork streams');
-    expect(result.streams.find(stream => stream.hostExtractor === 'xpass-player')).toMatchObject({ url: new URL(JSON.parse(fixture('xpass-playlist.json')).playlist[0].sources[0].file), headers: { origin: 'https://play.xpass.top', referer: 'https://play.xpass.top/' } });
+    expect(requested(services).filter(url => url.hostname === 'play.xpass.top').map(url => url.href)).toEqual([servers[2]?.url, servers[0]?.url]);
+    expect(result.streams.find(stream => stream.hostExtractor === 'xpass-player')).toMatchObject({ url: new URL(JSON.parse(fixture('xpass-playlist.json')).playlist[0].sources[0].file), protocol: 'hls', headers: { referer: 'https://play.xpass.top/' } });
     const blocked = await new CineforkFamily().discoverMedia(movie, source, servicesFor({ 'xpass-playlist': failure('HTTP_SERVER_ERROR', new URL('https://play.xpass.top/')) }), signal);
     if (blocked.type !== 'streams') throw new Error('Expected Cinefork streams');
     expect(blocked.streams.map(stream => stream.hostExtractor)).toContain('helios-api');

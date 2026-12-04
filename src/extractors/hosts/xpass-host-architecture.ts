@@ -2,7 +2,7 @@ import { createDecipheriv, createHash } from 'node:crypto';
 import * as cheerio from 'cheerio';
 import type { ExtractionResult, ExtractorFailure, MediaIdentity, RequestServices, StreamCandidate } from '../../engine/core/models';
 
-interface XpassServer { url?: string; name?: string }
+export interface XpassServer { url?: string; name?: string }
 interface XpassPlaylistItem {
   sources?: readonly { file?: string; type?: string; label?: string }[];
   tracks?: readonly { file?: string; label?: string; language?: string; kind?: string }[];
@@ -10,6 +10,7 @@ interface XpassPlaylistItem {
 
 export interface XpassHostArchitecture {
   discover(media: MediaIdentity, player: URL, sourceId: string, sourceExtractor: string, services: RequestServices, signal: AbortSignal): Promise<ExtractionResult>;
+  discoverServers(servers: readonly XpassServer[], player: URL, sourceId: string, sourceExtractor: string, services: RequestServices, signal: AbortSignal, noReferrerHost?: string): Promise<ExtractionResult>;
 }
 
 export class XpassPlayerHostArchitecture implements XpassHostArchitecture {
@@ -42,7 +43,11 @@ export class XpassPlayerHostArchitecture implements XpassHostArchitecture {
       return { type: 'failure', failure: { code: 'RESPONSE_SCHEMA_CHANGED', message: 'Xpass data response could not be authenticated and decoded', stage: 'stage:extraction', sourceId, extractorId: 'xpass-player', targetHost: page.finalUrl.hostname, observedAt: new Date(), diagnostic: { sensitivity: 'privileged', bodyCaptured: false, parserPath: 'data-envelope' } } };
     }
     if (!Array.isArray(servers)) return { type: 'failure', failure: { code: 'RESPONSE_SCHEMA_CHANGED', message: 'Xpass data response did not contain its server list', stage: 'stage:extraction', sourceId, extractorId: 'xpass-player', targetHost: page.finalUrl.hostname, observedAt: new Date(), diagnostic: { sensitivity: 'privileged', bodyCaptured: false, parserPath: 'servers' } } };
-    const playlists = await Promise.allSettled(servers.flatMap(server => server.url ? [services.request({ url: new URL(server.url, page.finalUrl), expectedContent: 'json', referrer: page.finalUrl, stateScope: { kind: 'host', key: page.finalUrl.hostname } }, signal)] : []));
+    return this.discoverServers(servers, page.finalUrl, sourceId, sourceExtractor, services, signal, configuration.includes('bcdn.hakunaymatata.com') ? 'bcdn.hakunaymatata.com' : undefined);
+  }
+
+  public async discoverServers(servers: readonly XpassServer[], player: URL, sourceId: string, sourceExtractor: string, services: RequestServices, signal: AbortSignal, noReferrerHost?: string): Promise<ExtractionResult> {
+    const playlists = await Promise.allSettled(servers.flatMap(server => server.url ? [services.request({ url: new URL(server.url, player), expectedContent: 'json', referrer: player, stateScope: { kind: 'host', key: player.hostname } }, signal)] : []));
     const streams: StreamCandidate[] = [];
     let failure: ExtractorFailure | undefined;
     let transportError: unknown;
@@ -57,13 +62,13 @@ export class XpassPlayerHostArchitecture implements XpassHostArchitecture {
         failure = { code: 'RESPONSE_SCHEMA_CHANGED', message: 'Xpass server response did not contain its playlist', stage: 'stage:extraction', sourceId, extractorId: 'xpass-player', targetHost: playlist.value.finalUrl.hostname, observedAt: new Date(), diagnostic: { sensitivity: 'privileged', bodyCaptured: false, parserPath: 'playlist' } };
         continue;
       }
-      const noReferrer = configuration.includes('bcdn.hakunaymatata.com') && (items as readonly XpassPlaylistItem[]).some(item => item.sources?.some(source => source.file && new URL(source.file, playlist.value.finalUrl).hostname === 'bcdn.hakunaymatata.com'));
+      const noReferrer = noReferrerHost !== undefined && (items as readonly XpassPlaylistItem[]).some(item => item.sources?.some(source => source.file && new URL(source.file, playlist.value.finalUrl).hostname === noReferrerHost));
       for (const item of items as readonly XpassPlaylistItem[]) {
         const subtitles = (item.tracks ?? []).flatMap(track => track.file && track.kind === 'captions' ? [{ url: new URL(track.file, playlist.value.finalUrl), ...(track.label && { label: track.label }), ...(track.language && { language: track.language }) }] : []);
         for (const source of item.sources ?? []) {
           if (!source.file) continue;
           const url = new URL(source.file, playlist.value.finalUrl);
-          streams.push({ url, protocol: source.type === 'hls' || /\.m3u8(?:$|\?)/i.test(url.href) ? 'hls' : source.type === 'dash' || /\.mpd(?:$|\?)/i.test(url.href) ? 'dash' : 'http', delivery: 'relayed', ...(!noReferrer && { headers: { referer: new URL('/', page.finalUrl).href } }), ...(source.label && { label: source.label }), ...(subtitles.length && { subtitles }), sourceId, sourceExtractor, hostExtractor: 'xpass-player', discoveredAt: new Date() });
+          streams.push({ url, protocol: source.type === 'hls' || /\.m3u8(?:$|\?)/i.test(url.href) ? 'hls' : source.type === 'dash' || /\.mpd(?:$|\?)/i.test(url.href) ? 'dash' : 'http', delivery: 'relayed', ...(!noReferrer && { headers: { referer: new URL('/', player).href } }), ...(source.label && { label: source.label }), ...(subtitles.length && { subtitles }), sourceId, sourceExtractor, hostExtractor: 'xpass-player', discoveredAt: new Date() });
         }
       }
     }
