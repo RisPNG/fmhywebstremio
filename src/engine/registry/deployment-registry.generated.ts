@@ -125,43 +125,6 @@ export const deploymentSourceRegistry: SourceRegistryState = {
       status: 'supported',
     },
     {
-      id: 'milkbox:milkbox.fyi',
-      canonicalDomain: 'milkbox.fyi',
-      aliases: [],
-      fmhy: {
-        name: 'MilkBox',
-        section: '▷ Multi-Server',
-        tags: [],
-        firstSeenAt: new Date(0),
-        lastSeenAt: new Date(0),
-      },
-      family: {
-        id: 'milkbox',
-        confidence: 1,
-        evidence: [
-          {
-            type: 'script-signature',
-            fingerprint: 'milkbox-brand',
-          },
-          {
-            type: 'dom-shape',
-            fingerprint: 'milkbox-catalog-player',
-          },
-          {
-            type: 'asset-path',
-            value: 'milkbox-app-client',
-          },
-        ],
-        lastProbedAt: new Date(0),
-      },
-      probe: {
-        outcome: 'matched',
-        observedAt: new Date(0),
-        finalUrl: 'https://milkbox.fyi/',
-      },
-      status: 'supported',
-    },
-    {
       id: 'movienerds:movienerds.site',
       canonicalDomain: 'movienerds.site',
       aliases: [
@@ -198,6 +161,45 @@ export const deploymentSourceRegistry: SourceRegistryState = {
         outcome: 'matched',
         observedAt: new Date(0),
         finalUrl: 'https://movienerds.site/',
+      },
+      status: 'supported',
+    },
+    {
+      id: 'pressplay:pressplayz.top',
+      canonicalDomain: 'pressplayz.top',
+      aliases: [],
+      fmhy: {
+        name: 'PressPlay',
+        section: '▷ Dedicated-Server',
+        tags: [
+          'recommended',
+        ],
+        firstSeenAt: new Date(0),
+        lastSeenAt: new Date(0),
+      },
+      family: {
+        id: 'pressplayx',
+        confidence: 1,
+        evidence: [
+          {
+            type: 'script-signature',
+            fingerprint: 'pressplayx-brand',
+          },
+          {
+            type: 'generator-meta',
+            value: 'pressplayx-astro',
+          },
+          {
+            type: 'route-shape',
+            value: 'pressplayx-watch-slug',
+          },
+        ],
+        lastProbedAt: new Date(0),
+      },
+      probe: {
+        outcome: 'matched',
+        observedAt: new Date(0),
+        finalUrl: 'https://pressplayz.top/',
       },
       status: 'supported',
     },
@@ -253,8 +255,8 @@ export const deploymentSourceRegistry: SourceRegistryState = {
     {
       sourceId: 'cinefork:cinefork.net',
       lastOutcome: 'healthy',
-      recentSuccesses: 2,
-      recentFailures: 1,
+      recentSuccesses: 3,
+      recentFailures: 0,
       observedAt: new Date(0),
     },
     {
@@ -265,14 +267,14 @@ export const deploymentSourceRegistry: SourceRegistryState = {
       observedAt: new Date(0),
     },
     {
-      sourceId: 'milkbox:milkbox.fyi',
+      sourceId: 'movienerds:movienerds.site',
       lastOutcome: 'healthy',
-      recentSuccesses: 2,
-      recentFailures: 1,
+      recentSuccesses: 3,
+      recentFailures: 0,
       observedAt: new Date(0),
     },
     {
-      sourceId: 'movienerds:movienerds.site',
+      sourceId: 'pressplay:pressplayz.top',
       lastOutcome: 'healthy',
       recentSuccesses: 3,
       recentFailures: 0,
@@ -281,8 +283,8 @@ export const deploymentSourceRegistry: SourceRegistryState = {
     {
       sourceId: 'sweetfox:111flix.net',
       lastOutcome: 'healthy',
-      recentSuccesses: 3,
-      recentFailures: 0,
+      recentSuccesses: 2,
+      recentFailures: 1,
       observedAt: new Date(0),
     },
   ],

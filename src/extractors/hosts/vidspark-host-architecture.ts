@@ -74,7 +74,6 @@ export class VidsparkApiHostArchitecture implements VidsparkHostArchitecture {
           const path = new URL(proxied ?? url.href).pathname;
           streams.push({ url: new URL(proxied ?? url.href), protocol: /\.m3u8$/i.test(path) ? 'hls' : /\.mpd$/i.test(path) ? 'dash' : 'http', delivery: 'relayed', headers, ...(variant.height && { declaredResolution: { width: Math.round(variant.height * 16 / 9), height: variant.height } }), ...(variant.height && { label: `${variant.height}p` }), ...(subtitles.length && { subtitles }), sourceId, sourceExtractor, hostExtractor: 'vidspark-api', discoveredAt: new Date() });
         }
-        break;
       }
     } catch (error) {
       await fallbackResults;

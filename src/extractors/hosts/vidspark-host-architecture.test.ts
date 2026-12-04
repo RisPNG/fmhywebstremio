@@ -47,18 +47,19 @@ describe('VidSpark host architecture', () => {
     ]);
   });
 
-  test('moves through servers in the player order and keeps every native quality from a proxy without upstream headers', async () => {
+  test('reads every server in the player order and keeps every native quality from a proxy without upstream headers', async () => {
     const requestServices = services((request) => {
       if (request.url.hostname === 'moviesapi.to') throw httpFailure('HTTP_NOT_FOUND');
       if (request.url.searchParams.get('source') === 'scrapify') throw httpFailure('HTTP_SERVER_ERROR');
-      return response(request.url, fixture('cdn-episode-oreon.json'));
+      if (request.url.searchParams.get('source') === 'oreon') return response(request.url, fixture('cdn-episode-oreon.json'));
+      throw httpFailure('HTTP_NOT_FOUND');
     });
     const result = await new VidsparkApiHostArchitecture().discover(laterEpisode, new URL('https://moviesapi.to/tv/1396-5-16?theme=F7BD46'), 'source', 'family', requestServices, new AbortController().signal);
     if (result.type !== 'streams') throw new Error('Expected VidSpark streams');
     expect(result.streams.map(stream => [stream.protocol, stream.url.hostname, stream.declaredResolution?.height])).toEqual([['http', 'bcdn.hakunaymatata.com', undefined], ['http', 'bcdn.hakunaymatata.com', 1080], ['http', 'bcdn.hakunaymatata.com', 720], ['http', 'bcdn.hakunaymatata.com', 480], ['http', 'bcdn.hakunaymatata.com', 360]]);
     expect(result.streams.every(stream => stream.delivery === 'relayed' && Object.keys(stream.headers ?? {}).length === 0)).toBe(true);
     expect(result.streams[0]?.subtitles?.map(track => track.label)).toEqual(['English', 'Spanish']);
-    expect(apiRequests(requestServices).map(request => request.url.searchParams.get('source'))).toEqual([null, 'scrapify', 'oreon']);
+    expect(apiRequests(requestServices).map(request => request.url.searchParams.get('source'))).toEqual([null, 'scrapify', 'oreon', 'vaplayer', 'lookmovie', 'fsonic', 'quasar']);
   });
 
   test('drains the eager fallback before reporting malformed primary API data', async () => {
@@ -112,9 +113,10 @@ describe('VidSpark host architecture', () => {
     }) };
     const result = await new VidsparkApiHostArchitecture().discover(movie, new URL('https://vidnest.pro/movie/27205?theme=F7BD46'), 'source', 'family', requestServices, new AbortController().signal);
     if (result.type !== 'streams') throw new Error('Expected VidSpark streams');
-    expect(result.streams.map(stream => [stream.protocol, stream.url.hostname])).toEqual([['hls', 'paretocdn.site']]);
+    expect(result.streams.map(stream => [stream.protocol, stream.url.hostname])).toEqual([['hls', 'paretocdn.site'], ['hls', 'paretocdn.site']]);
     expect((requestServices.request as jest.Mock).mock.calls.map(([request]: [ExtractionRequest]) => request).filter(request => request.url.pathname.startsWith('/api/')).map(request => [request.url.href, request.headers])).toEqual([
       ['https://vidnest.pro/api/stream/v1/movie/27205', { 'x-player-key': '3a67e8866ae1d2bb9e81fe7f73315a56eb3bdf5e3e755c7554c8be6910aa6b13' }],
+      ['https://vidnest.pro/api/stream/v1/movie/27205?source=q7mv', { 'x-player-key': '3a67e8866ae1d2bb9e81fe7f73315a56eb3bdf5e3e755c7554c8be6910aa6b13' }],
     ]);
   });
 

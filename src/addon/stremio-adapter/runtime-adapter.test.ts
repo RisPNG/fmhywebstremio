@@ -14,7 +14,7 @@ describe('RuntimeStremioAdapter', () => {
   test.each([
     ['bilibili:bilibili.com', 'BiliBili', 'bilibili.tv', 'bilibili-ugc'],
     ['cinefork:cinefork.net', 'Cinefork', 'cinefork.net', 'vidfast-api'],
-    ['milkbox:milkbox.fyi', 'MilkBox', 'milkbox.fyi', 'vidspark-api'],
+    ['pressplay:pressplayz.top', 'PressPlay', 'pressplayz.top', 'vidspark-api'],
     ['movienerds:movienerds.site', 'MovieNerds', 'movienerds.site', 'vidzee'],
   ])('formats the two label lines and description for deployed source %s', (id, brand, domain, hostExtractor) => {
     const source = deploymentSourceRegistry.records.find(record => record.id === id);
