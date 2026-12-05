@@ -64,12 +64,12 @@ describe('StremioMediaResolver', () => {
 
   test.each([
     { token: 'fixture-token', page: '/movie/985416-spilt-gravy', identity: { canonicalId: 'tmdb:985416', tmdbId: 985416, title: 'Spilt Gravy on Rice', year: 2022 } },
-    { token: '', page: '/movie/985416-spilt-gravy', identity: { canonicalId: 'tmdb:985416', tmdbId: 985416, title: 'Spilt Gravy on Rice' } },
+    { token: '', page: '/movie/985416-spilt-gravy', identity: { canonicalId: 'tmdb:985416', tmdbId: 985416, title: 'Spilt Gravy on Rice', year: 2022 } },
     { token: '', page: '/', identity: undefined },
-  ])('finds the TMDB ID of an IMDb title Cinemeta has not mapped through the TMDB page at $page with token "$token"', async ({ token, page, identity }) => {
+  ])('finds the TMDB ID and canonical metadata of an IMDb title Cinemeta has not mapped through the TMDB page at $page with token "$token"', async ({ token, page, identity }) => {
     const services: RequestServices = { request: jest.fn(async (request): Promise<ExtractionResponse> => {
-      const payload = request.url.hostname === 'v3-cinemeta.strem.io' ? { meta: { name: 'Spilt Gravy on Rice', year: '2014' } } : request.url.hostname === 'www.themoviedb.org' ? {} : { id: 985416, title: 'Spilt Gravy on Rice', release_date: '2022-06-09' };
-      const body = JSON.stringify(payload);
+      const payload = request.url.hostname === 'v3-cinemeta.strem.io' ? { meta: { name: 'Spilt Gravy on Rice', releaseInfo: '2014' } } : { id: 985416, title: 'Spilt Gravy on Rice', release_date: '2022-06-09' };
+      const body = request.url.hostname === 'www.themoviedb.org' ? '<html lang="en"><head><meta property="og:title" content="Spilt Gravy on Rice"></head><body><h2><a href="/movie/985416-spilt-gravy">Spilt Gravy on Rice</a> <span class="tag release_date">(2022)</span></h2></body></html>' : JSON.stringify(payload);
       const finalUrl = request.url.hostname === 'www.themoviedb.org' ? new URL(page, request.url) : request.url;
       return { status: 200, headers: {}, body: Buffer.from(body), finalUrl, redirectChain: [], truncated: false, timing: { startedAt: new Date(0), elapsedMs: 1 }, text: () => body, json: () => payload };
     }) };
@@ -77,6 +77,7 @@ describe('StremioMediaResolver', () => {
     if (identity) await expect(result).resolves.toEqual({ type: 'movie', imdbId: 'tt2583428', ...identity });
     else await expect(result).rejects.toThrow('Media metadata was not found for tt2583428');
     expect((services.request as jest.Mock).mock.calls.map(([request]) => request.url.href)).toEqual(['https://v3-cinemeta.strem.io/meta/movie/tt2583428.json', 'https://www.themoviedb.org/redirect?external_source=imdb_id&external_id=tt2583428', ...(identity && token ? ['https://api.themoviedb.org/3/movie/985416'] : [])]);
+    expect((services.request as jest.Mock).mock.calls[1]?.[0]).toEqual(expect.objectContaining({ headers: { 'accept-language': 'en-US' }, expectedContent: 'html' }));
   });
 
   test('loads direct TMDB requests through the same canonical metadata stage', async () => {
