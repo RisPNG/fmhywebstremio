@@ -21,7 +21,7 @@ Stremio request
 
 Runtime sources come from the freshly audited FMHY registry. Every one-shot audit also generates the committed deployment registry, so the same passed sources are available on stateless hosts after the audit changes are committed. New integrations belong in focused source-family or host-extractor modules rather than route handlers. Sites absent from the current FMHY list or without fresh stream validation are not shipped.
 
-IMDb requests use Cinemeta to find the TMDB ID. When a TMDB access token is configured, an IMDb title that Cinemeta has not mapped is looked up through TMDB's own IMDb ID search, and IMDb and direct TMDB requests use the same canonical TMDB metadata before source matching. This keeps alternate Cinemeta titles from hiding a title that the source already carries. Without a token, IMDb requests retain Cinemeta metadata and direct TMDB requests retain their ID-only identity.
+IMDb requests use Cinemeta to find the TMDB ID, and an IMDb title that Cinemeta has not mapped is looked up through TMDB's public IMDb ID redirect, which needs no token. When a TMDB access token is configured, IMDb and direct TMDB requests use the same canonical TMDB metadata before source matching. This keeps alternate Cinemeta titles from hiding a title that the source already carries. Without a token, IMDb requests retain Cinemeta metadata and direct TMDB requests retain their ID-only identity.
 
 Canonical episode numbers and titles from Cinemeta remain part of the resolved series identity. Collection-based sources can use the first episode title for discovery and check the known seasons without making another metadata request.
 
