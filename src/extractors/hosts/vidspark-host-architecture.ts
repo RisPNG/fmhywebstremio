@@ -1,3 +1,4 @@
+import { createDecipheriv } from 'node:crypto';
 import * as cheerio from 'cheerio';
 import type { ExtractionResult, ExtractorFailure, MediaIdentity, RequestServices, StreamCandidate } from '../../engine/core/models';
 import { TransportFailure } from '../../engine/transport/transport-director';
@@ -11,6 +12,7 @@ interface VidsparkPayload {
   episode?: number;
   sources?: readonly {
     url?: string;
+    link?: string;
     tracks?: readonly { file?: string; label?: string }[];
     qualities?: readonly { url?: string; height?: number }[];
   }[];
@@ -36,7 +38,10 @@ export class VidsparkApiHostArchitecture implements VidsparkHostArchitecture {
     }
     const [, apiBase, keyName] = client?.match(/fetch\(`(\/api\/(?:vidora|stream))\$\{[\w$]+\}(?:\$\{[\w$]+\})?`,\{headers:\{"x-player-key":([\w$]+)\}\}\)/) ?? [];
     const key = keyName && client?.match(new RegExp(`(?:^|[^\\w$])${keyName.replaceAll('$', '\\$')}=\`([a-f0-9]{64})\``))?.[1];
+    const linkKeyName = client?.match(/importKey\(`raw`,Uint8Array\.from\(([\w$]+)\.match/)?.[1];
+    const linkKey = linkKeyName && client?.match(new RegExp(`(?:^|[^\\w$])${linkKeyName.replaceAll('$', '\\$')}=\`([a-f0-9]{64})\``))?.[1];
     const serverRoute = client !== undefined && /\?source=\$\{/.test(client);
+    const defaultServer = client?.match(/[\w$]+&&[\w$]+!==`([\w-]+)`\?`\?source=\$\{/)?.[1];
     const servers = serverRoute ? [...(client as string).matchAll(/\{key:`([\w-]+)`,label:`[^`]*`/g)].map(match => match[1]) : [undefined];
     if (!client || !key || !(serverRoute ? servers.length : /`\/v1\/movie\/\$\{[\w$.]+\}`/.test(client))) return { type: 'failure', failure: { code: 'PAGE_STRUCTURE_CHANGED', message: 'VidSpark player no longer declares its Vidora API', stage: 'stage:extraction', sourceId, extractorId: 'vidspark-api', targetHost: page.finalUrl.hostname, observedAt: new Date(), diagnostic: { sensitivity: 'privileged', bodyCaptured: false, parserPath: 'player-client' } } };
     if (page.finalUrl.pathname !== `/${route}`) return { type: 'failure', failure: { code: 'RESULT_MAPPING_FAILED', message: 'VidSpark player does not match the requested media', stage: 'stage:extraction', sourceId, extractorId: 'vidspark-api', targetHost: page.finalUrl.hostname, observedAt: new Date(), diagnostic: { sensitivity: 'privileged', bodyCaptured: false, parserPath: 'player-route' } } };
@@ -49,7 +54,7 @@ export class VidsparkApiHostArchitecture implements VidsparkHostArchitecture {
     try {
       for (const server of servers) {
         const endpoint = new URL(`${apiBase}/v1/${route}`, page.finalUrl);
-        if (server && server !== 'vidora') endpoint.searchParams.set('source', server);
+        if (server && server !== defaultServer) endpoint.searchParams.set('source', server);
         let payload: VidsparkPayload;
         try {
           payload = (await services.request({ url: endpoint, expectedContent: 'json', headers: { 'x-player-key': key }, referrer: page.finalUrl, stateScope: { kind: 'host', key: endpoint.hostname } }, signal)).json() as VidsparkPayload;
@@ -59,13 +64,20 @@ export class VidsparkApiHostArchitecture implements VidsparkHostArchitecture {
           continue;
         }
         const stream = payload.sources?.[0];
-        if (payload.result !== true || !stream?.url) continue;
+        if (payload.result !== true || !(stream?.url || (stream?.link && linkKey))) continue;
         if (payload.tmdb_id !== String(media.tmdbId) || payload.type !== (media.type === 'movie' ? 'movie' : 'tv') || (media.type === 'movie' ? media.year !== undefined && payload.year !== undefined && payload.year !== media.year : payload.season !== media.season || payload.episode !== media.episode)) {
           failure = { code: 'RESULT_MAPPING_FAILED', message: 'VidSpark API returned a different movie or episode', stage: 'stage:extraction', sourceId, extractorId: 'vidspark-api', targetHost: endpoint.hostname, observedAt: new Date(), diagnostic: { sensitivity: 'privileged', bodyCaptured: false, parserPath: 'identity' } };
           continue;
         }
         const subtitles = (stream.tracks ?? []).flatMap(track => track.file ? [{ url: new URL(track.file, page.finalUrl), ...(track.label && { label: track.label }) }] : []);
-        for (const variant of [{ url: stream.url, height: undefined }, ...(stream.qualities && stream.qualities.length > 1 ? stream.qualities : [])]) {
+        let primary = stream.url;
+        if (stream.link && linkKey) {
+          const envelope = Buffer.from(stream.link, 'base64url');
+          const decipher = createDecipheriv('aes-256-gcm', Buffer.from(linkKey, 'hex'), envelope.subarray(0, 12));
+          decipher.setAuthTag(envelope.subarray(-16));
+          primary = Buffer.concat([decipher.update(envelope.subarray(12, -16)), decipher.final()]).toString();
+        }
+        for (const variant of [{ url: primary, height: undefined }, ...(stream.qualities && stream.qualities.length > 1 ? stream.qualities : [])]) {
           if (!variant.url) continue;
           const url = new URL(variant.url, page.finalUrl);
           const proxied = url.searchParams.get('url');

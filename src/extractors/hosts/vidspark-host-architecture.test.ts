@@ -120,6 +120,21 @@ describe('VidSpark host architecture', () => {
     ]);
   });
 
+  test('decrypts the stream link with the key the player declares and keeps its own default server unnamed', async () => {
+    const requestServices: RequestServices = { request: jest.fn(async (request: ExtractionRequest) => {
+      if (request.url.pathname.startsWith('/api/stream/')) {
+        if (request.url.searchParams.get('source')) throw httpFailure('HTTP_NOT_FOUND');
+        return response(request.url, fixture('vidnext-movie.json'));
+      }
+      if (request.url.pathname === '/assets/index-BvAUxz1m.js') return response(request.url, fixture('vidnext-client.txt'));
+      return response(request.url, fixture('vidnext-player.html'));
+    }) };
+    const result = await new VidsparkApiHostArchitecture().discover(movie, new URL('https://vidnext.pro/movie/27205?theme=F7BD46'), 'source', 'family', requestServices, new AbortController().signal);
+    if (result.type !== 'streams') throw new Error('Expected VidSpark streams');
+    expect(result.streams.map(stream => [stream.protocol, stream.url.hostname, stream.url.pathname, stream.headers])).toEqual([['hls', 'tropascdn.click', '/hls2/03/00003/jla42r9lrii1_o/master.m3u8', { referer: 'https://vidnext.pro/' }]]);
+    expect((requestServices.request as jest.Mock).mock.calls.map(([request]: [ExtractionRequest]) => request.url).filter(url => url.pathname.startsWith('/api/')).map(url => url.search)).toEqual(['', '?source=f3xr', '?source=j5wq', '?source=q7mv']);
+  });
+
   test('reports a changed player when it no longer declares the Vidora API', async () => {
     const requestServices: RequestServices = { request: jest.fn(async request => response(request.url, request.url.pathname.startsWith('/assets/') ? 'export const fixture=1;' : fixture('moviesapi-player.html'))) };
     await expect(new VidsparkApiHostArchitecture().discover(movie, new URL('https://moviesapi.to/movie/27205'), 'source', 'family', requestServices, new AbortController().signal)).resolves.toMatchObject({ type: 'failure', failure: { code: 'PAGE_STRUCTURE_CHANGED' } });
