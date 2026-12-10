@@ -1,12 +1,12 @@
 import type { ExtractionResponse, ExtractionResult, FamilyEvidence, MediaIdentity, RequestServices, SourceRecord } from '../../engine/core/models';
 import type { FamilyMatch, SourceFamily, SourceProbeSnapshot } from '../../engine/health';
 import { TransportFailure } from '../../engine/transport/transport-director';
-import { SpeedracelightApiHostArchitecture, type SpeedracelightHostArchitecture } from '../hosts/speedracelight-host-architecture';
+import { type CinemaOsHostArchitecture, CinemaOsRelayHostArchitecture } from '../hosts/cinemaos-host-architecture';
 
 export class CinemaOsFamily implements SourceFamily {
   public readonly id = 'cinemaos';
 
-  public constructor(private readonly host: SpeedracelightHostArchitecture = new SpeedracelightApiHostArchitecture()) {}
+  public constructor(private readonly host: CinemaOsHostArchitecture = new CinemaOsRelayHostArchitecture()) {}
 
   public classify(_source: SourceRecord, snapshot: SourceProbeSnapshot): FamilyMatch | null {
     const evidence: FamilyEvidence[] = [];
@@ -38,6 +38,6 @@ export class CinemaOsFamily implements SourceFamily {
     const catalogId = html.includes(`\\"id\\":${media.tmdbId}`) ? media.tmdbId : 0;
     const catalogYear = Number(catalogEntry?.[2]);
     if (catalogId !== media.tmdbId || pageTitle !== normalizedTitle || !catalogEntry || (media.year !== undefined && catalogYear !== media.year)) return { type: 'empty', reason: 'not-found' };
-    return this.host.discover(media, source.id, this.id, services, signal);
+    return this.host.discover(media, response, source.id, this.id, services, signal);
   }
 }

@@ -86,6 +86,47 @@ export const deploymentSourceRegistry: SourceRegistryState = {
       status: 'supported',
     },
     {
+      id: 'cinemaos:cinemaos.in',
+      canonicalDomain: 'cinemaos.in',
+      aliases: [
+        'cinemaos.live',
+        'cinemaos.tech',
+        'cinemaos.me',
+      ],
+      fmhy: {
+        name: 'CinemaOS',
+        section: '▷ Stream Aggregators',
+        tags: [],
+        firstSeenAt: new Date(0),
+        lastSeenAt: new Date(0),
+      },
+      family: {
+        id: 'cinemaos',
+        confidence: 1,
+        evidence: [
+          {
+            type: 'script-signature',
+            fingerprint: 'cinemaos-brand',
+          },
+          {
+            type: 'route-shape',
+            value: '/movie|tv/watch/{tmdbId}',
+          },
+          {
+            type: 'asset-path',
+            value: 'cinemaos-next-client',
+          },
+        ],
+        lastProbedAt: new Date(0),
+      },
+      probe: {
+        outcome: 'matched',
+        observedAt: new Date(0),
+        finalUrl: 'https://cinemaos.in/',
+      },
+      status: 'supported',
+    },
+    {
       id: 'kkphim:kkphim.com',
       canonicalDomain: 'kkphim.com',
       aliases: [
@@ -260,6 +301,13 @@ export const deploymentSourceRegistry: SourceRegistryState = {
       observedAt: new Date(0),
     },
     {
+      sourceId: 'cinemaos:cinemaos.in',
+      lastOutcome: 'healthy',
+      recentSuccesses: 3,
+      recentFailures: 0,
+      observedAt: new Date(0),
+    },
+    {
       sourceId: 'kkphim:kkphim.com',
       lastOutcome: 'healthy',
       recentSuccesses: 4,
@@ -276,15 +324,15 @@ export const deploymentSourceRegistry: SourceRegistryState = {
     {
       sourceId: 'pressplay:pressplayz.top',
       lastOutcome: 'healthy',
-      recentSuccesses: 3,
-      recentFailures: 0,
+      recentSuccesses: 2,
+      recentFailures: 1,
       observedAt: new Date(0),
     },
     {
       sourceId: 'sweetfox:111flix.net',
       lastOutcome: 'healthy',
-      recentSuccesses: 2,
-      recentFailures: 1,
+      recentSuccesses: 3,
+      recentFailures: 0,
       observedAt: new Date(0),
     },
   ],

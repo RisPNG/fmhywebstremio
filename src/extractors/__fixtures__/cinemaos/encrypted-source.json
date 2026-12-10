@@ -1,6 +1,10 @@
 {
-  "seed": "59601927.h66NW24oBUOkBExm5f_OAA",
-  "mediaId": 27205,
-  "envelope": "N0kTenNBcDdRcf_F3mFwwc_9v7qKDQ_l_VVQfcP1gy2QzIOc7aAECntMZCLqU1qo3bFYcqSSKjZ_8sMOkWXcW-GBMxdahO2U1bjw-7Ez8BJ9ioAnfEdxauTh9NSpnKX04W61T88i0jtYuO46b9SRhwqwXJ3ttjkS",
-  "plaintext": "{\"sources\":[{\"quality\":\"1080p\",\"type\":\"m3u8\",\"url\":\"https://media.cineby.test/master.m3u8\"}]}                       "
+  "envelope": {
+    "encrypted": "817b3bea1c7292a8fd8c0a072c68eadc723d1a1a31c3cace2a4c8c26b8cadf3e00af1156c37e00bfc2c6ca665bc1b660467e8bd79f20e2278f0845392dcc9abc15ce50aba97d75a45fc150db3d886dd24d5214b09eab8c37a197fe2a7571d4cdb4fe1a2ce4f1acf6034e41cb7069595ee36ff6b246e80d9778cec4e678932a68982f72788dc955eb84d80457e22665c563ecd73b892ebff693b0fff3b6fea5688cb64032293b591184e371a92736f326045a57292cab7cda10e7f4f85279f39c13a9898b35c6c34cc7989e4309357a28d3a08f1b464eefe869cd26c25eaad23a76c1cc439bf03f74be2ad2efd2dc4081be12a02f9bd15ebce1f9a2b74e52c8fa951560bb9b3a0dcdeb37bb8b7baa0934c6ee50c1101021d979466351787c34a494a8fa610ad1da19359ac16eeee0efd3232018ee58cf6672e6a488823c7a9b62df3d8a1",
+    "cin": "950fde5e7639c40c8cf10df9",
+    "mao": "a31de25ff1fd71fc222c2bb5bc1ee2a76b1f99cd1a624505e1f8b475d86621305990834b1cba7a3c1a36212c8a50eff609fd2d5f20332c15ede1d92fe56777465037b2e7842b698397c00883d7ff75e18f584d71029d7a15fbe04c239e2c6f7da1d5db159ae5e3d3c1619d38066fb12b0effafc538bff640b78b5dfb59038146a6afad6ab43cbcedd1bab85dc555126316a5d4cb4fb7d747dcce8a498728902d5405d7cea1ccd57f95c68b156f808d1d5b83a30130d9d3cd9ac02a94a30625dae6f8f14c38cd17d4c246e94edfd5a8fc42b076f44a70309c47ff0a91c315d0613c15f2e4d76838900c061c1881b988faf5aed1f47e509dd5d9fa98b74faa04a191005f96f8a73f33e2124df7cb80ecb9af5dae555ef3b91d45c1a769e2716d6277ba376553b912f739da46e272c6013654b52989d14d8aeb2e19f7a4a428a8fea3bc385",
+    "salt": "46b50277a0b511bfdf85403a8a95986f",
+    "version": 1
+  },
+  "plaintext": "{\"name\":\"MovieBoxMP4\",\"sources\":{\"Alpha - English\":{\"server\":\"Alpha - English\",\"provider\":\"MovieBox\",\"language\":\"English\",\"url\":\"https://media.cinemaos.test/alpha/master.mp4?sign=fixture\",\"type\":\"mp4\",\"quality\":\"1080p\",\"langCode\":\"en\"},\"Beta - Hindi\":{\"server\":\"Beta - Hindi\",\"provider\":\"MovieBox\",\"language\":\"Hindi\",\"url\":\"https://media.cinemaos.test/beta/master.m3u8\",\"type\":\"hls\",\"quality\":\"480p\",\"langCode\":\"hi\"},\"Gamma - Broken\":{\"server\":\"Gamma - Broken\",\"provider\":\"MovieBox\",\"language\":\"French\",\"type\":\"mp4\",\"quality\":\"720p\"}},\"captions\":[{\"url\":\"https://subs.cinemaos.test/en.srt\",\"language\":\"English\",\"label\":\"English\"}]}"
 }
