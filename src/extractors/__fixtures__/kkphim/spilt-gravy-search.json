@@ -1,0 +1,21 @@
+{
+  "status": "success",
+  "data": {
+    "items": [
+      {
+        "tmdb": {
+          "id": null,
+          "type": null,
+          "season": null,
+          "vote_average": 0,
+          "vote_count": 0
+        },
+        "name": "Cha Nào, Năm Con Nấy",
+        "slug": "cha-nao-nam-con-nay",
+        "origin_name": "Spilt Gravy On Rice",
+        "type": "single",
+        "year": 2022
+      }
+    ]
+  }
+}

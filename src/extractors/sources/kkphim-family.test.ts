@@ -97,6 +97,14 @@ describe('KKPhim native TMDB catalog and HLS episodes', () => {
     await expect(new KkPhimFamily().discoverMedia(episode, source, services, new AbortController().signal)).resolves.toEqual({ type: 'empty', reason: 'not-found' });
   });
 
+  test('finds a film KKPhim has not mapped to TMDB by its original title and release year', async () => {
+    const services: RequestServices = { request: jest.fn(async request => response(request.url, fixture(request.url.pathname.startsWith('/tmdb/') ? 'absent.json' : request.url.pathname === '/v1/api/tim-kiem' ? 'spilt-gravy-search.json' : 'spilt-gravy.json'))) };
+    const film = { canonicalId: 'tmdb:985416', type: 'movie' as const, tmdbId: 985416, title: 'Spilt Gravy on Rice', year: 2022 };
+    await expect(new KkPhimFamily().discoverMedia(film, source, services, new AbortController().signal)).resolves.toMatchObject({ type: 'streams', streams: [{ url: new URL('https://media.test/spilt-gravy/index.m3u8'), label: expect.stringContaining('Spilt Gravy On Rice') }] });
+    expect(services.request).toHaveBeenLastCalledWith(expect.objectContaining({ url: new URL('https://phimapi.com/phim/cha-nao-nam-con-nay') }), expect.any(AbortSignal));
+    await expect(new KkPhimFamily().discoverMedia({ ...film, year: 2015 }, source, services, new AbortController().signal)).resolves.toEqual({ type: 'empty', reason: 'not-found' });
+  });
+
   test('does not substitute episode one for an absent episode or another season', async () => {
     const services: RequestServices = { request: async request => response(request.url, fixture('kisah-bawah-tanah.json')) };
     await expect(new KkPhimFamily().discoverMedia({ ...episode, episode: 27 }, source, services, new AbortController().signal)).resolves.toMatchObject({ type: 'empty' });
