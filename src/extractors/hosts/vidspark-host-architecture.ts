@@ -52,17 +52,19 @@ export class VidsparkApiHostArchitecture implements VidsparkHostArchitecture {
     let failure: ExtractorFailure | undefined;
     let transportError: unknown;
     try {
-      for (const server of servers) {
+      const responses = await Promise.allSettled(servers.map(async (server) => {
         const endpoint = new URL(`${apiBase}/v1/${route}`, page.finalUrl);
         if (server && server !== defaultServer) endpoint.searchParams.set('source', server);
-        let payload: VidsparkPayload;
-        try {
-          payload = (await services.request({ url: endpoint, expectedContent: 'json', headers: { 'x-player-key': key }, referrer: page.finalUrl, stateScope: { kind: 'host', key: endpoint.hostname } }, signal)).json() as VidsparkPayload;
-        } catch (error) {
-          if (!(error instanceof TransportFailure)) throw error;
-          if (error.failure.code !== 'HTTP_NOT_FOUND') transportError = error;
+        // Working servers answer within a couple of seconds, so a silent one is not worth the default timeout.
+        return { endpoint, payload: (await services.request({ url: endpoint, expectedContent: 'json', headers: { 'x-player-key': key }, referrer: page.finalUrl, timeoutMs: 5000, stateScope: { kind: 'host', key: endpoint.hostname } }, signal)).json() as VidsparkPayload };
+      }));
+      for (const response of responses) {
+        if (response.status === 'rejected') {
+          if (!(response.reason instanceof TransportFailure)) throw response.reason;
+          if (response.reason.failure.code !== 'HTTP_NOT_FOUND') transportError = response.reason;
           continue;
         }
+        const { endpoint, payload } = response.value;
         const stream = payload.sources?.[0];
         if (payload.result !== true || !(stream?.url || (stream?.link && linkKey))) continue;
         if (payload.tmdb_id !== String(media.tmdbId) || payload.type !== (media.type === 'movie' ? 'movie' : 'tv') || (media.type === 'movie' ? media.year !== undefined && payload.year !== undefined && payload.year !== media.year : payload.season !== media.season || payload.episode !== media.episode)) {
