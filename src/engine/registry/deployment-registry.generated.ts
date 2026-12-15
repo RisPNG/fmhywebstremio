@@ -244,6 +244,46 @@ export const deploymentSourceRegistry: SourceRegistryState = {
       },
       status: 'supported',
     },
+    {
+      id: 'sweetfox:111flix.net',
+      canonicalDomain: '111flix.net',
+      aliases: [
+        'sweetfox.st',
+        'sweetfox.app',
+      ],
+      fmhy: {
+        name: 'SweetFox',
+        section: '▷ Stream Aggregators',
+        tags: [],
+        firstSeenAt: new Date(0),
+        lastSeenAt: new Date(0),
+      },
+      family: {
+        id: 'sixty-seven-movies',
+        confidence: 1,
+        evidence: [
+          {
+            type: 'script-signature',
+            fingerprint: 'sixty-seven-movies-brand',
+          },
+          {
+            type: 'route-shape',
+            value: 'sixty-seven-movies-catalog',
+          },
+          {
+            type: 'asset-path',
+            value: 'sixty-seven-movies-next-client',
+          },
+        ],
+        lastProbedAt: new Date(0),
+      },
+      probe: {
+        outcome: 'matched',
+        observedAt: new Date(0),
+        finalUrl: 'https://111flix.net/',
+      },
+      status: 'supported',
+    },
   ],
   health: [
     {
@@ -286,6 +326,13 @@ export const deploymentSourceRegistry: SourceRegistryState = {
       lastOutcome: 'healthy',
       recentSuccesses: 3,
       recentFailures: 0,
+      observedAt: new Date(0),
+    },
+    {
+      sourceId: 'sweetfox:111flix.net',
+      lastOutcome: 'healthy',
+      recentSuccesses: 2,
+      recentFailures: 1,
       observedAt: new Date(0),
     },
   ],
