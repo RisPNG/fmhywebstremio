@@ -182,7 +182,8 @@ const port = parseInt(envGet('PORT') || '51546');
   if (dependencyReloadIntervalMs > 0) setInterval(() => {
     void runtimeDependencyStore.load().then(edges => edges.forEach(edge => runtimeDependencies.record(edge))).catch((error: unknown) => logger.error(`Could not reload extraction dependencies: ${error instanceof Error ? error.message : String(error)}`));
   }, dependencyReloadIntervalMs).unref();
-  addon.listen(port, () => {
+  addon.listen(port, (error) => {
+    if (error) throw error;
     logger.info(`Add-on Repository URL: http://127.0.0.1:${port}/manifest.json`);
   });
 })();
