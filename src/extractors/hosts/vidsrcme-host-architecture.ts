@@ -4,6 +4,7 @@ import { sanitizeDiagnosticUrl } from '../../engine/core/models';
 
 interface VidsrcMeResponse {
   status_code?: number;
+  gen_token?: string;
   data?: { stream_urls?: string | readonly string[]; title?: string };
   vs?: { wasm_url?: string };
 }
@@ -92,7 +93,9 @@ export class VidsrcMeApiHostArchitecture implements VidsrcMeHostArchitecture {
       let token = hostTokens.get(mediaUrl.hostname);
       if (!token) {
         try {
-          const tokenResponse = await services.request({ url: new URL('/generate.php', mediaUrl), expectedContent: 'text', referrer: page.finalUrl, stateScope: { kind: 'host', key: mediaUrl.hostname } }, signal);
+          const tokenUrl = new URL('/generate.php', mediaUrl);
+          tokenUrl.searchParams.set('api_token', payload.gen_token ?? configured.apiToken);
+          const tokenResponse = await services.request({ url: tokenUrl, expectedContent: 'text', referrer: page.finalUrl, stateScope: { kind: 'host', key: mediaUrl.hostname } }, signal);
           const tokenText = tokenResponse.text().trim();
           token = tokenText;
           if (tokenText.startsWith('{')) {
