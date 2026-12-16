@@ -36,7 +36,7 @@ export class VidsparkApiHostArchitecture implements VidsparkHostArchitecture {
         break;
       }
     }
-    const [, apiBase, keyName] = client?.match(/fetch\(`(\/api\/(?:vidora|stream))\$\{[\w$]+\}(?:\$\{[\w$]+\})?`,\{headers:\{"x-player-key":([\w$]+)\}\}\)/) ?? [];
+    const [, apiBase, keyName] = client?.match(/fetch\(`(\/api\/(?:vidora|stream))\$\{[\w$]+\}(?:\$\{[\w$]+\})?`,\{headers:\{"x-player-key":([\w$]+)\}(?:,signal:AbortSignal\.timeout\([\w$]+\))?\}\)/) ?? [];
     const key = keyName && client?.match(new RegExp(`(?:^|[^\\w$])${keyName.replaceAll('$', '\\$')}=\`([a-f0-9]{64})\``))?.[1];
     const linkKeyName = client?.match(/importKey\(`raw`,Uint8Array\.from\(([\w$]+)\.match/)?.[1];
     const linkKey = linkKeyName && client?.match(new RegExp(`(?:^|[^\\w$])${linkKeyName.replaceAll('$', '\\$')}=\`([a-f0-9]{64})\``))?.[1];
