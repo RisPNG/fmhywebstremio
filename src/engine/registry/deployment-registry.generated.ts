@@ -206,11 +206,49 @@ export const deploymentSourceRegistry: SourceRegistryState = {
       status: 'supported',
     },
     {
+      id: 'pressplay:pressplayz.top',
+      canonicalDomain: 'pressplayz.top',
+      aliases: [],
+      fmhy: {
+        name: 'PressPlay',
+        section: '▷ Dedicated-Server',
+        tags: [
+          'recommended',
+        ],
+        firstSeenAt: new Date(0),
+        lastSeenAt: new Date(0),
+      },
+      family: {
+        id: 'pressplayx',
+        confidence: 1,
+        evidence: [
+          {
+            type: 'script-signature',
+            fingerprint: 'pressplayx-brand',
+          },
+          {
+            type: 'generator-meta',
+            value: 'pressplayx-astro',
+          },
+          {
+            type: 'route-shape',
+            value: 'pressplayx-watch-slug',
+          },
+        ],
+        lastProbedAt: new Date(0),
+      },
+      probe: {
+        outcome: 'matched',
+        observedAt: new Date(0),
+        finalUrl: 'https://pressplayz.top/',
+      },
+      status: 'supported',
+    },
+    {
       id: 'sweetfox:111flix.net',
       canonicalDomain: '111flix.net',
       aliases: [
         'sweetfox.st',
-        'sweetfox.app',
       ],
       fmhy: {
         name: 'SweetFox',
@@ -277,6 +315,13 @@ export const deploymentSourceRegistry: SourceRegistryState = {
     },
     {
       sourceId: 'movienerds:movienerds.site',
+      lastOutcome: 'healthy',
+      recentSuccesses: 3,
+      recentFailures: 0,
+      observedAt: new Date(0),
+    },
+    {
+      sourceId: 'pressplay:pressplayz.top',
       lastOutcome: 'healthy',
       recentSuccesses: 3,
       recentFailures: 0,
