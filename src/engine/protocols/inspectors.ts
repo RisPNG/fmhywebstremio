@@ -4,6 +4,12 @@ import type { NormalizedStream, RequestServices, StreamCandidate } from '../core
 
 setOptions({ silent: true });
 
+// Some CDNs prefix MPEG-TS segments with an image, and answer unwanted clients with an image that carries no media at all. Returns where the transport stream starts, or -1 for such a placeholder.
+export function mediaPayloadOffset(head: Buffer): number {
+  const image = head.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) || (head.toString('latin1', 0, 4) === 'RIFF' && head.toString('latin1', 8, 12) === 'WEBP');
+  return image ? head.findIndex((byte, index) => byte === 0x47 && head[index + 188] === 0x47 && head[index + 376] === 0x47) : 0;
+}
+
 export interface StreamInspector { inspect(candidate: StreamCandidate, services: RequestServices, signal: AbortSignal): Promise<NormalizedStream> }
 
 export class HlsInspector implements StreamInspector {
@@ -63,7 +69,10 @@ export class HlsInspector implements StreamInspector {
       segments[0]?.uri, segments[Math.floor(segments.length / 2)]?.uri, segments.at(-1)?.uri,
     ].filter((uri): uri is string => Boolean(uri)))];
     const inspected = await Promise.allSettled(resources.map(async resource => services.request({ url: new URL(resource, mediaUrl), ...(candidate.headers && { headers: candidate.headers }), ...(candidate.referrer && { referrer: candidate.referrer }), expectedContent: 'binary', timeoutMs: 6000, maxBytes: 64 * 1024 }, signal)));
-    for (const result of inspected) if (result.status === 'rejected') throw result.reason;
+    for (const result of inspected) {
+      if (result.status === 'rejected') throw result.reason;
+      if (mediaPayloadOffset(Buffer.from(result.value.body)) < 0) throw new Error('NO_PLAYABLE_VARIANTS');
+    }
   }
 }
 

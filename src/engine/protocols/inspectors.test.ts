@@ -26,6 +26,22 @@ test('rejects an extensionless HLS stream whose media fails despite a successful
   expect(result).toMatchObject({ streams: [], failures: [{ code: 'HTTP_FORBIDDEN', stage: 'stage:protocol' }] });
 });
 
+test.each([
+  { kind: 'media behind an image prefix', head: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], media: true },
+  { kind: 'a bare PNG placeholder', head: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], media: false },
+  { kind: 'a bare WEBP placeholder', head: [...Buffer.from('RIFF0000WEBP')], media: false },
+])('publishes an HLS stream only when its segments carry media: $kind', async ({ head, media }) => {
+  const packet = [0x47, ...Array<number>(187).fill(0xff)];
+  const segment = Buffer.from([...head, ...(media ? [...packet, ...packet, ...packet] : [])]);
+  const services: RequestServices = { request: jest.fn(async (request): Promise<ExtractionResponse> => {
+    const body = '#EXTM3U\n#EXTINF:6,\nsegment.ts\n#EXT-X-ENDLIST';
+    return { status: 200, headers: {}, finalUrl: request.url, redirectChain: [], body: request.expectedContent === 'binary' ? segment : Buffer.from(body), text: () => body, json: () => ({}), truncated: false, timing: { startedAt: new Date(0), elapsedMs: 1 } };
+  }) };
+  const result = await new StreamSelector(services).validate([{ url: new URL('https://cdn.test/play.m3u8'), protocol: 'hls', sourceId: 'source', sourceExtractor: 'family', discoveredAt: new Date(0) }], { concurrency: 1 }, new AbortController().signal);
+  expect(result.streams).toHaveLength(media ? 1 : 0);
+  expect(result.failures).toMatchObject(media ? [] : [{ code: 'NO_PLAYABLE_VARIANTS', stage: 'stage:protocol' }]);
+});
+
 test('inspects extensionless DASH manifests using their response media type', async () => {
   const services: RequestServices = { request: jest.fn(async (request): Promise<ExtractionResponse> => {
     const body = '<MPD><Period><AdaptationSet><Representation width="1920" height="1080" bandwidth="3000000" /></AdaptationSet></Period></MPD>';

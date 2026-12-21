@@ -2,6 +2,7 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { Request, Response, Router } from 'express';
 import { type HlsMediaFormat, hlsMediaFormats, type HlsRelay, type HlsRelayResource } from '../addon/stremio-adapter/hls-relay';
+import { mediaPayloadOffset } from '../engine/protocols';
 import { resolveHostUrl } from '../utils/context';
 
 export class HlsRelayController {
@@ -131,7 +132,7 @@ export class HlsRelayController {
           if (next.done) break;
           head = Buffer.concat([head, next.value]);
         }
-        const start = head.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) ? head.findIndex((byte, index) => byte === 0x47 && head[index + 188] === 0x47 && head[index + 376] === 0x47) : 0;
+        const start = mediaPayloadOffset(head);
         if (start > 0) {
           head = head.subarray(start);
           const length = upstream.headers.get('content-length');
