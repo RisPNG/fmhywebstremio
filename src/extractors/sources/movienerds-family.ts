@@ -1,6 +1,7 @@
 import * as cheerio from 'cheerio';
 import type { ExtractionResult, FamilyEvidence, MediaIdentity, RequestServices, SourceRecord, StreamCandidate } from '../../engine/core/models';
 import type { FamilyMatch, SourceFamily, SourceProbeSnapshot } from '../../engine/health';
+import { TransportFailure } from '../../engine/transport/transport-director';
 
 interface MovieNerdsStreamResponse {
   success?: boolean;
@@ -10,7 +11,7 @@ interface MovieNerdsStreamResponse {
   year?: number;
   season?: number;
   episode?: number;
-  sources?: readonly { url?: string; rawUrl?: string; type?: string; quality?: string; isDirect?: boolean; language?: string; providerId?: string }[];
+  sources?: readonly { id?: string; url?: string; rawUrl?: string; type?: string; quality?: string; isDirect?: boolean; language?: string; providerId?: string }[];
   subtitles?: readonly { url?: string; label?: string; language?: string }[];
 }
 
@@ -54,8 +55,20 @@ export class MovieNerdsFamily implements SourceFamily {
       || payload.title?.toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() !== media.title.toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
       || (media.type === 'movie' ? media.year !== undefined && payload.year !== media.year : payload.season !== media.season || payload.episode !== media.episode)) return { type: 'empty', reason: 'not-found' };
     const subtitles = (payload.subtitles ?? []).flatMap(track => track.url ? [{ url: new URL(track.url, api), ...(track.label && { label: track.label }), ...(track.language && { language: track.language }) }] : []);
+    // MovieNerds finds KKPhim entries by title, so a film request can be answered with the first episode of a series sharing its name.
+    const catalogSlug = media.type === 'movie' ? payload.sources.find(stream => stream.providerId === 'kkphim')?.id?.match(/^kkphim-(.+)-\d+-\d+$/)?.[1] : undefined;
+    let seriesEntry = false;
+    if (catalogSlug) {
+      try {
+        const catalog = (await services.request({ url: new URL(`https://phimapi.com/phim/${catalogSlug}`), expectedContent: 'json', stateScope: { kind: 'source', key: source.id } }, signal)).json() as { movie?: { type?: string; tmdb?: { type?: string | null } } };
+        seriesEntry = catalog.movie?.type === 'series' || catalog.movie?.tmdb?.type === 'tv';
+      } catch (error) {
+        if (!(error instanceof TransportFailure)) throw error;
+        seriesEntry = true;
+      }
+    }
     const streams: StreamCandidate[] = payload.sources.flatMap((stream) => {
-      if (!stream.url || stream.type !== 'hls' || stream.isDirect === false) return [];
+      if (!stream.url || stream.type !== 'hls' || stream.isDirect === false || (seriesEntry && stream.providerId === 'kkphim')) return [];
       const url = String(stream.url).toLowerCase();
       const rawUrl = String(stream.rawUrl ?? '').toLowerCase();
       if ((!url.startsWith('http://') && !url.startsWith('https://')) || url.includes('unavailable') || rawUrl.includes('unavailable')) return [];

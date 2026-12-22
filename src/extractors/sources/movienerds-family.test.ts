@@ -46,6 +46,17 @@ describe('MovieNerds source family', () => {
     await expect(family.discoverMedia({ canonicalId: 'tmdb:27205', type: 'movie', tmdbId: 27205, title: 'Inception', year: 2010 }, source, embedsOnly, signal)).resolves.toEqual({ type: 'empty', reason: 'no-streams' });
   });
 
+  test.each([
+    ['series', 'tv', ['vidzee']],
+    ['single', 'movie', ['vidzee', 'kkphim']],
+  ])('keeps the KKPhim stream of a film only when its %s catalog entry is not a series', async (type, tmdbType, providers) => {
+    const services = servicesFor(fixture('client.txt'), request => request.url.hostname === 'phimapi.com' ? JSON.stringify({ movie: { type, tmdb: { type: tmdbType } } }) : fixture('stream-inception.json'));
+    const result = await new MovieNerdsFamily().discoverMedia({ canonicalId: 'tmdb:27205', type: 'movie', tmdbId: 27205, title: 'Inception', year: 2010 }, source, services, signal);
+    if (result.type !== 'streams') throw new Error('Expected MovieNerds streams');
+    expect(result.streams.map(stream => stream.hostExtractor)).toEqual(providers);
+    expect((services.request as jest.Mock).mock.calls.at(-1)?.[0].url.href).toBe('https://phimapi.com/phim/ke-danh-cap-giac-mo');
+  });
+
   test('reports a client that no longer declares its stream API', async () => {
     const services = servicesFor(fixture('client.txt').replace('"x-app-key"', '"x-session"'), () => fixture('stream-inception.json'));
     await expect(new MovieNerdsFamily().discoverMedia({ canonicalId: 'tmdb:27205', type: 'movie', tmdbId: 27205, title: 'Inception', year: 2010 }, source, services, signal)).resolves.toMatchObject({ type: 'failure', failure: { code: 'PAGE_STRUCTURE_CHANGED', stage: 'stage:discovery' } });
