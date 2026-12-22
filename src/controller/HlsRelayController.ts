@@ -43,7 +43,8 @@ export class HlsRelayController {
     res.status(upstream.status);
     for (const name of ['content-type', 'content-length', 'content-range', 'accept-ranges'] as const) {
       const value = upstream.headers.get(name);
-      if (value) res.setHeader(name, value);
+      // fetch decompresses encoded bodies, so their upstream length would truncate what is sent here.
+      if (value && !(name === 'content-length' && upstream.headers.has('content-encoding'))) res.setHeader(name, value);
     }
     if (upstream.ok) {
       if (resource.kind === 'playlist') {
@@ -135,7 +136,7 @@ export class HlsRelayController {
         const start = mediaPayloadOffset(head);
         if (start > 0) {
           head = head.subarray(start);
-          const length = upstream.headers.get('content-length');
+          const length = res.getHeader('content-length');
           if (length) res.setHeader('content-length', String(Number(length) - start));
         }
       }

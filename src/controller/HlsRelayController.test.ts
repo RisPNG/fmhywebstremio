@@ -67,6 +67,16 @@ describe('media relay controller', () => {
     expect(result.body.toString()).toBe('part');
   });
 
+  test('sends the whole decompressed body of an encoded upstream response', async () => {
+    const media = Buffer.alloc(1379, 1);
+    const upstream = new Response(media, { headers: { 'content-type': 'video/mp4', 'content-encoding': 'gzip', 'content-length': '608' } });
+    Object.defineProperty(upstream, 'url', { value: target.href });
+    jest.spyOn(globalThis, 'fetch').mockResolvedValue(upstream);
+    const result = await requestRelay(relayUrl, { method: 'GET' });
+    expect(result.headers['content-length']).toBeUndefined();
+    expect(result.body).toEqual(media);
+  });
+
   test('rewrites opaque master variants, alternate renditions, and I-frame references as playlists', async () => {
     const playlist = '#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="English",URI="audio"\n#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="subs",NAME="English",URI="captions.jpg"\n#EXT-X-I-FRAME-STREAM-INF:BANDWIDTH=100000,URI="iframe.png"\n#EXT-X-STREAM-INF:BANDWIDTH=3000000,RESOLUTION=1920x1080,AUDIO="audio",SUBTITLES="subs"\nvariant.png\n';
     const upstream = new Response(playlist, { headers: { 'content-type': 'text/plain', 'content-length': String(Buffer.byteLength(playlist)) } });
