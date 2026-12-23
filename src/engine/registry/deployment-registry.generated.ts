@@ -3,6 +3,45 @@ import type { SourceRegistryState } from './source-registry';
 export const deploymentSourceRegistry: SourceRegistryState = {
   records: [
     {
+      id: 'arc018:arc018.stream',
+      canonicalDomain: 'arc018.stream',
+      aliases: [],
+      fmhy: {
+        name: 'arc018',
+        section: '▷ Dedicated-Server',
+        tags: [
+          'recommended',
+        ],
+        firstSeenAt: new Date(0),
+        lastSeenAt: new Date(0),
+      },
+      probe: {
+        outcome: 'matched',
+        observedAt: new Date(0),
+        finalUrl: 'https://arc018.stream/',
+      },
+      status: 'supported',
+      family: {
+        id: 'arc018',
+        confidence: 1,
+        evidence: [
+          {
+            type: 'script-signature',
+            fingerprint: 'arc018-brand',
+          },
+          {
+            type: 'api-shape',
+            fingerprint: 'arc018-catalog-search',
+          },
+          {
+            type: 'route-shape',
+            value: 'arc018-catalog-navigation',
+          },
+        ],
+        lastProbedAt: new Date(0),
+      },
+    },
+    {
       id: 'bilibili:bilibili.com',
       canonicalDomain: 'bilibili.tv',
       aliases: [
@@ -244,47 +283,15 @@ export const deploymentSourceRegistry: SourceRegistryState = {
       },
       status: 'supported',
     },
-    {
-      id: 'sweetfox:111flix.net',
-      canonicalDomain: '111flix.net',
-      aliases: [
-        'sweetfox.st',
-      ],
-      fmhy: {
-        name: 'SweetFox',
-        section: '▷ Stream Aggregators',
-        tags: [],
-        firstSeenAt: new Date(0),
-        lastSeenAt: new Date(0),
-      },
-      family: {
-        id: 'sixty-seven-movies',
-        confidence: 1,
-        evidence: [
-          {
-            type: 'script-signature',
-            fingerprint: 'sixty-seven-movies-brand',
-          },
-          {
-            type: 'route-shape',
-            value: 'sixty-seven-movies-catalog',
-          },
-          {
-            type: 'asset-path',
-            value: 'sixty-seven-movies-next-client',
-          },
-        ],
-        lastProbedAt: new Date(0),
-      },
-      probe: {
-        outcome: 'matched',
-        observedAt: new Date(0),
-        finalUrl: 'https://111flix.net/',
-      },
-      status: 'supported',
-    },
   ],
   health: [
+    {
+      sourceId: 'arc018:arc018.stream',
+      lastOutcome: 'healthy',
+      recentSuccesses: 3,
+      recentFailures: 0,
+      observedAt: new Date(0),
+    },
     {
       sourceId: 'bilibili:bilibili.com',
       lastOutcome: 'healthy',
@@ -295,8 +302,8 @@ export const deploymentSourceRegistry: SourceRegistryState = {
     {
       sourceId: 'cinefork:cinefork.net',
       lastOutcome: 'healthy',
-      recentSuccesses: 3,
-      recentFailures: 0,
+      recentSuccesses: 2,
+      recentFailures: 1,
       observedAt: new Date(0),
     },
     {
@@ -323,15 +330,8 @@ export const deploymentSourceRegistry: SourceRegistryState = {
     {
       sourceId: 'pressplay:pressplayz.top',
       lastOutcome: 'healthy',
-      recentSuccesses: 3,
-      recentFailures: 0,
-      observedAt: new Date(0),
-    },
-    {
-      sourceId: 'sweetfox:111flix.net',
-      lastOutcome: 'healthy',
-      recentSuccesses: 3,
-      recentFailures: 0,
+      recentSuccesses: 2,
+      recentFailures: 1,
       observedAt: new Date(0),
     },
   ],
