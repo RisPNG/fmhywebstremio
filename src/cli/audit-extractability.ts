@@ -19,6 +19,7 @@ import { CinemaOsFamily } from '../extractors/sources/cinemaos-family';
 import { CineruvFamily } from '../extractors/sources/cineruv-family';
 import { CinetaroFamily } from '../extractors/sources/cinetaro-family';
 import { CinriftFamily } from '../extractors/sources/cinrift-family';
+import { CynevaFamily } from '../extractors/sources/cyneva-family';
 import { DooplayFamily } from '../extractors/sources/dooplay-family';
 import { FlyflixFamily } from '../extractors/sources/flyflix-family';
 import { GreyBoxFamily } from '../extractors/sources/greybox-family';
@@ -36,7 +37,7 @@ const dataDirectory = resolve(process.env['EXTRACTABILITY_DATA_DIR'] ?? '.data/e
 const transport = new TransportDirector({ globalConcurrency: 24, perHostConcurrency: 3, maxRetries: 1 });
 const registry = new SourceRegistry();
 const registryStore = new JsonSourceRegistryStore(resolve(dataDirectory, 'sources.json'));
-const families = new Map<string, SourceFamily>([['anicine', new AnicineFamily()], ['arc018', new Arc018Family()], ['arrowtv', new ArrowTvFamily()], ['atlantic', new AtlanticFamily()], ['bilibili', new BiliBiliFamily()], ['bingebang', new BingeBangFamily()], ['cinemaos', new CinemaOsFamily()], ['cineruv', new CineruvFamily()], ['cinefork', new CineforkFamily()], ['cinego', new CinegoFamily()], ['cinetaro', new CinetaroFamily()], ['cinrift', new CinriftFamily()], ['dooplay', new DooplayFamily()], ['flyflix', new FlyflixFamily()], ['greybox', new GreyBoxFamily()], ['kkphim', new KkPhimFamily()], ['milkbox', new MilkBoxFamily()], ['movienerds', new MovieNerdsFamily()], ['movy', new MovyFamily()], ['pressplayx', new PressPlayXFamily()], ['pstream', new PStreamFamily()], ['sixty-seven-movies', new SixtySevenMoviesFamily()], ['soaper', new SoaperFamily()], ['tmdb-embed-catalog', new TmdbEmbedCatalogFamily()]]);
+const families = new Map<string, SourceFamily>([['anicine', new AnicineFamily()], ['arc018', new Arc018Family()], ['arrowtv', new ArrowTvFamily()], ['atlantic', new AtlanticFamily()], ['bilibili', new BiliBiliFamily()], ['bingebang', new BingeBangFamily()], ['cinemaos', new CinemaOsFamily()], ['cineruv', new CineruvFamily()], ['cinefork', new CineforkFamily()], ['cinego', new CinegoFamily()], ['cinetaro', new CinetaroFamily()], ['cinrift', new CinriftFamily()], ['cyneva', new CynevaFamily()], ['dooplay', new DooplayFamily()], ['flyflix', new FlyflixFamily()], ['greybox', new GreyBoxFamily()], ['kkphim', new KkPhimFamily()], ['milkbox', new MilkBoxFamily()], ['movienerds', new MovieNerdsFamily()], ['movy', new MovyFamily()], ['pressplayx', new PressPlayXFamily()], ['pstream', new PStreamFamily()], ['sixty-seven-movies', new SixtySevenMoviesFamily()], ['soaper', new SoaperFamily()], ['tmdb-embed-catalog', new TmdbEmbedCatalogFamily()]]);
 const watch = process.argv.includes('--watch');
 const controller = new AbortController();
 for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => controller.abort(new Error(signal)));

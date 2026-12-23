@@ -13,6 +13,17 @@ interface KkPhimSearchResponse {
   data?: { items?: readonly { slug: string; origin_name?: string; type?: string; year?: number; tmdb?: { id?: string | null } }[] };
 }
 
+// Aggregators find KKPhim entries by title, so a film request can be answered with the first episode of a series sharing its name.
+export async function isKkPhimSeriesEntry(slug: string, sourceId: string, services: RequestServices, signal: AbortSignal): Promise<boolean> {
+  try {
+    const catalog = (await services.request({ url: new URL(`https://phimapi.com/phim/${slug}`), expectedContent: 'json', stateScope: { kind: 'source', key: sourceId } }, signal)).json() as { movie?: { type?: string; tmdb?: { type?: string | null } } };
+    return catalog.movie?.type === 'series' || catalog.movie?.tmdb?.type === 'tv';
+  } catch (error) {
+    if (!(error instanceof TransportFailure)) throw error;
+    return true;
+  }
+}
+
 export class KkPhimFamily implements SourceFamily {
   public readonly id = 'kkphim';
 

@@ -1,0 +1,1 @@
+const Eg="https://api.cyneva.space",wa=Eg.replace(/\/+$/,""),Hl="".trim();function Kp(s){const m=`/api/v1/streams/${s.type}/${s.tmdbId}`;return `${wa}${m}`}

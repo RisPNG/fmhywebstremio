@@ -3,7 +3,7 @@ import { dirname } from 'node:path';
 import type { SourceHealthHistory } from '../core/models';
 import { SourceRegistry } from './source-registry';
 
-export const keptSourceIds: ReadonlySet<string> = new Set(['arc018:arc018.stream', 'bilibili:bilibili.com', 'cinefork:cinefork.net', 'cinemaos:cinemaos.in', 'kkphim:kkphim.com', 'movienerds:movienerds.site', 'pressplay:pressplayz.top']);
+export const keptSourceIds: ReadonlySet<string> = new Set(['arc018:arc018.stream', 'bilibili:bilibili.com', 'cinemaos:cinemaos.in', 'cyneva:cyneva.space', 'kkphim:kkphim.com', 'movienerds:movienerds.site', 'pressplay:pressplayz.top']);
 
 function serializeRegistryValue(value: unknown, indentation = 0): string {
   if (value instanceof Date) return 'new Date(0)';
