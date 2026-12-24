@@ -34,6 +34,13 @@ describe('MovieNerds source family', () => {
     expect((services.request as jest.Mock).mock.calls.at(-1)?.[0].url.searchParams.toString()).toBe('tmdbId=1396&type=tv&lang=en&title=Breaking+Bad&year=2008&season=5&episode=16');
   });
 
+  test('requests the upstream of a player its proxy cannot serve in time', async () => {
+    const payload = JSON.parse(fixture('stream-inception.json')) as { sources: unknown[] };
+    payload.sources = [{ url: 'https://api.movienerds.online/api/stream/proxy.m3u8?b64=opaque-reference', rawUrl: 'https://media.test/hls/master.m3u8', type: 'hls', isDirect: true, providerId: 'cinejoy-ultra', headers: { Origin: 'https://cinejoy.pk', Referer: 'https://cinejoy.pk/' } }];
+    const services = servicesFor(fixture('client.txt'), () => JSON.stringify(payload));
+    await expect(new MovieNerdsFamily().discoverMedia({ canonicalId: 'tmdb:27205', type: 'movie', tmdbId: 27205, title: 'Inception', year: 2010 }, source, services, signal)).resolves.toMatchObject({ type: 'streams', streams: [{ url: new URL('https://media.test/hls/master.m3u8'), headers: { origin: 'https://cinejoy.pk', referer: 'https://cinejoy.pk/' }, hostExtractor: 'cinejoy-ultra' }] });
+  });
+
   test('treats mismatched identities and embed-only results as absent', async () => {
     const family = new MovieNerdsFamily();
     const services = servicesFor(fixture('client.txt'), request => request.url.searchParams.get('tmdbId') === '1' ? fixture('stream-absent.json') : fixture(request.url.searchParams.get('tmdbId') === '27205' ? 'stream-inception.json' : 'stream-breaking-bad-s05e16.json'));
