@@ -31,13 +31,14 @@ export class VidsparkApiHostArchitecture implements VidsparkHostArchitecture {
     let client: string | undefined;
     for (const asset of $('script[type="module"][src]').map((_index, element) => $(element).attr('src')).get()) {
       const script = await services.request({ url: new URL(asset, page.finalUrl), expectedContent: 'text', referrer: page.finalUrl, maxBytes: 4 * 1024 * 1024, stateScope: { kind: 'host', key: page.finalUrl.hostname } }, signal);
-      if (/fetch\(`\/api\/(?:vidora|stream)\$\{/.test(script.text())) {
+      if (/\(`\/api\/(?:vidora|stream)\$\{/.test(script.text())) {
         client = script.text();
         break;
       }
     }
-    const [, apiBase, keyName] = client?.match(/fetch\(`(\/api\/(?:vidora|stream))\$\{[\w$]+\}(?:\$\{[\w$]+\})?`,\{headers:\{"x-player-key":([\w$]+)\}(?:,signal:AbortSignal\.timeout\([\w$]+\))?\}\)/) ?? [];
-    const key = keyName && client?.match(new RegExp(`(?:^|[^\\w$])${keyName.replaceAll('$', '\\$')}=\`([a-f0-9]{64})\``))?.[1];
+    const apiBase = client?.match(/\(`(\/api\/(?:vidora|stream))\$\{/)?.[1];
+    const key = [...(client?.matchAll(/"x-player-key":([\w$]+)/g) ?? [])].map(([, name = '']) => client?.match(new RegExp(`(?:^|[^\\w$])${name.replaceAll('$', '\\$')}=\`([a-f0-9]{64})\``))?.[1]).find(Boolean);
+    const pass = $('meta[name="vp"]').attr('content');
     const linkKeyName = client?.match(/importKey\(`raw`,Uint8Array\.from\(([\w$]+)\.match/)?.[1];
     const linkKey = linkKeyName && client?.match(new RegExp(`(?:^|[^\\w$])${linkKeyName.replaceAll('$', '\\$')}=\`([a-f0-9]{64})\``))?.[1];
     const serverRoute = client !== undefined && /\?source=\$\{/.test(client);
@@ -56,7 +57,7 @@ export class VidsparkApiHostArchitecture implements VidsparkHostArchitecture {
         const endpoint = new URL(`${apiBase}/v1/${route}`, page.finalUrl);
         if (server && server !== defaultServer) endpoint.searchParams.set('source', server);
         // Working servers answer within a couple of seconds, so a silent one is not worth the default timeout.
-        return { endpoint, payload: (await services.request({ url: endpoint, expectedContent: 'json', headers: { 'x-player-key': key }, referrer: page.finalUrl, timeoutMs: 5000, stateScope: { kind: 'host', key: endpoint.hostname } }, signal)).json() as VidsparkPayload };
+        return { endpoint, payload: (await services.request({ url: endpoint, expectedContent: 'json', headers: { 'x-player-key': key, ...(pass && { 'x-play-pass': pass }) }, referrer: page.finalUrl, timeoutMs: 5000, stateScope: { kind: 'host', key: endpoint.hostname } }, signal)).json() as VidsparkPayload };
       }));
       for (const response of responses) {
         if (response.status === 'rejected') {

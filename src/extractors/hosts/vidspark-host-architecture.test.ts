@@ -132,7 +132,9 @@ describe('VidSpark host architecture', () => {
     const result = await new VidsparkApiHostArchitecture().discover(movie, new URL('https://vidnext.pro/movie/27205?theme=F7BD46'), 'source', 'family', requestServices, new AbortController().signal);
     if (result.type !== 'streams') throw new Error('Expected VidSpark streams');
     expect(result.streams.map(stream => [stream.protocol, stream.url.hostname, stream.url.pathname, stream.headers])).toEqual([['hls', 'tropascdn.click', '/hls2/03/00003/jla42r9lrii1_o/master.m3u8', { referer: 'https://vidnext.pro/' }]]);
-    expect((requestServices.request as jest.Mock).mock.calls.map(([request]: [ExtractionRequest]) => request.url).filter(url => url.pathname.startsWith('/api/')).map(url => url.search)).toEqual(['', '?source=f3xr', '?source=j5wq', '?source=q7mv']);
+    const apiRequests = (requestServices.request as jest.Mock).mock.calls.map(([request]: [ExtractionRequest]) => request).filter(request => request.url.pathname.startsWith('/api/'));
+    expect(apiRequests.map(request => request.url.search)).toEqual(['', '?source=f3xr', '?source=j5wq', '?source=q7mv']);
+    expect(apiRequests[0]?.headers).toEqual({ 'x-player-key': '3a67e8866ae1d2bb9e81fe7f73315a56eb3bdf5e3e755c7554c8be6910aa6b13', 'x-play-pass': 'fixture-play-pass' });
   });
 
   test('reports a changed player when it no longer declares the Vidora API', async () => {
