@@ -166,6 +166,43 @@ export const deploymentSourceRegistry: SourceRegistryState = {
       status: 'supported',
     },
     {
+      id: 'flyflix:flyflix.app',
+      canonicalDomain: 'flyflix.app',
+      aliases: [],
+      fmhy: {
+        name: 'Flyflix',
+        section: '▷ Multi-Server',
+        tags: [],
+        firstSeenAt: new Date(0),
+        lastSeenAt: new Date(0),
+      },
+      family: {
+        id: 'flyflix',
+        confidence: 1,
+        evidence: [
+          {
+            type: 'script-signature',
+            fingerprint: 'flyflix-brand',
+          },
+          {
+            type: 'dom-shape',
+            fingerprint: 'flyflix-catalog-identity',
+          },
+          {
+            type: 'asset-path',
+            value: 'flyflix-vite-client',
+          },
+        ],
+        lastProbedAt: new Date(0),
+      },
+      probe: {
+        outcome: 'matched',
+        observedAt: new Date(0),
+        finalUrl: 'https://flyflix.app/',
+      },
+      status: 'supported',
+    },
+    {
       id: 'kkphim:kkphim.com',
       canonicalDomain: 'kkphim.com',
       aliases: [
@@ -244,45 +281,6 @@ export const deploymentSourceRegistry: SourceRegistryState = {
       },
       status: 'supported',
     },
-    {
-      id: 'pressplay:pressplayz.top',
-      canonicalDomain: 'pressplayz.top',
-      aliases: [],
-      fmhy: {
-        name: 'PressPlay',
-        section: '▷ Dedicated-Server',
-        tags: [
-          'recommended',
-        ],
-        firstSeenAt: new Date(0),
-        lastSeenAt: new Date(0),
-      },
-      family: {
-        id: 'pressplayx',
-        confidence: 1,
-        evidence: [
-          {
-            type: 'script-signature',
-            fingerprint: 'pressplayx-brand',
-          },
-          {
-            type: 'generator-meta',
-            value: 'pressplayx-astro',
-          },
-          {
-            type: 'route-shape',
-            value: 'pressplayx-watch-slug',
-          },
-        ],
-        lastProbedAt: new Date(0),
-      },
-      probe: {
-        outcome: 'matched',
-        observedAt: new Date(0),
-        finalUrl: 'https://pressplayz.top/',
-      },
-      status: 'supported',
-    },
   ],
   health: [
     {
@@ -314,6 +312,13 @@ export const deploymentSourceRegistry: SourceRegistryState = {
       observedAt: new Date(0),
     },
     {
+      sourceId: 'flyflix:flyflix.app',
+      lastOutcome: 'healthy',
+      recentSuccesses: 3,
+      recentFailures: 0,
+      observedAt: new Date(0),
+    },
+    {
       sourceId: 'kkphim:kkphim.com',
       lastOutcome: 'healthy',
       recentSuccesses: 4,
@@ -322,13 +327,6 @@ export const deploymentSourceRegistry: SourceRegistryState = {
     },
     {
       sourceId: 'movienerds:movienerds.site',
-      lastOutcome: 'healthy',
-      recentSuccesses: 3,
-      recentFailures: 0,
-      observedAt: new Date(0),
-    },
-    {
-      sourceId: 'pressplay:pressplayz.top',
       lastOutcome: 'healthy',
       recentSuccesses: 3,
       recentFailures: 0,
