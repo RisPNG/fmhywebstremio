@@ -167,6 +167,14 @@ describe('separated HLS audio validation', () => {
     expect((services.request as jest.Mock).mock.calls.filter(([request]) => request.expectedContent === 'manifest').map(([request]) => request.url.pathname)).toEqual(['/master.m3u8', '/video.m3u8', autoselect ? '/audio.m3u8' : '/french.m3u8']);
   });
 
+  test('accepts two audio renditions of a group that share a name', async () => {
+    const services: RequestServices = { request: jest.fn(async (request): Promise<ExtractionResponse> => {
+      const body = request.url.pathname === '/master.m3u8' ? master.replace(/NAME="[^"]*"/g, 'NAME="English"') : video;
+      return { status: 200, headers: {}, finalUrl: request.url, redirectChain: [], body: Buffer.from(body), text: () => body, json: () => ({}), truncated: false, timing: { startedAt: new Date(0), elapsedMs: 1 } };
+    }) };
+    expect(await new StreamSelector(services).validate([candidate], { concurrency: 1 }, new AbortController().signal)).toMatchObject({ streams: [{ validation: 'validated' }], failures: [] });
+  });
+
   test('rejects an AUDIO reference that has no corresponding rendition group', async () => {
     const services: RequestServices = { request: jest.fn(async (request): Promise<ExtractionResponse> => {
       const body = master.replace('AUDIO="original"', 'AUDIO="missing"');

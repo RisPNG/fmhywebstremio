@@ -22,7 +22,9 @@ export class HlsInspector implements StreamInspector {
       const options = getOptions();
       try {
         setOptions({ strictMode: true });
-        parse(manifest);
+        // Some CDNs give two renditions of a group the same NAME, which players accept, so the names are made unique before the strict pass checks everything else.
+        let names = 0;
+        parse(manifest.replace(/([:,]NAME=")[^"]*/g, (_match, attribute: string) => `${attribute}${names++}`));
       } catch {
         throw new Error('MANIFEST_INVALID');
       } finally {
