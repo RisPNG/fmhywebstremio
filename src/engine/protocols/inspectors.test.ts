@@ -30,6 +30,7 @@ test.each([
   { kind: 'media behind an image prefix', head: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], media: true },
   { kind: 'a bare PNG placeholder', head: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], media: false },
   { kind: 'a bare WEBP placeholder', head: [...Buffer.from('RIFF0000WEBP')], media: false },
+  { kind: 'a bare JPEG placeholder', head: [0xff, 0xd8, 0xff, 0xe0], media: false },
 ])('publishes an HLS stream only when its segments carry media: $kind', async ({ head, media }) => {
   const packet = [0x47, ...Array<number>(187).fill(0xff)];
   const segment = Buffer.from([...head, ...(media ? [...packet, ...packet, ...packet] : [])]);
