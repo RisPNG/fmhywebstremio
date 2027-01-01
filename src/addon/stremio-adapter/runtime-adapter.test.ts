@@ -13,7 +13,7 @@ describe('RuntimeStremioAdapter', () => {
 
   test.each([
     ['bilibili:bilibili.com', 'BiliBili', 'bilibili.tv', 'bilibili-ugc'],
-    ['cyneva:cyneva.space', 'Cyneva', 'cyneva.space', 'cinejoy'],
+    ['cinefork:cinefork.net', 'Cinefork', 'cinefork.net', 'xpass-player'],
     ['flyflix:flyflix.app', 'Flyflix', 'flyflix.app', 'cinezo-player'],
     ['movienerds:movienerds.site', 'MovieNerds', 'movienerds.site', 'vidzee'],
   ])('formats the two label lines and description for deployed source %s', (id, brand, domain, hostExtractor) => {

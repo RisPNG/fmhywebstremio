@@ -88,6 +88,43 @@ export const deploymentSourceRegistry: SourceRegistryState = {
       status: 'supported',
     },
     {
+      id: 'cinefork:cinefork.net',
+      canonicalDomain: 'cinefork.net',
+      aliases: [],
+      fmhy: {
+        name: 'Cinefork',
+        section: '▷ P-Stream Forks',
+        tags: [],
+        firstSeenAt: new Date(0),
+        lastSeenAt: new Date(0),
+      },
+      family: {
+        id: 'cinefork',
+        confidence: 1,
+        evidence: [
+          {
+            type: 'script-signature',
+            fingerprint: 'cinefork-brand',
+          },
+          {
+            type: 'dom-shape',
+            fingerprint: 'cinefork-runtime-config',
+          },
+          {
+            type: 'asset-path',
+            value: 'cinefork-vite-client',
+          },
+        ],
+        lastProbedAt: new Date(0),
+      },
+      probe: {
+        outcome: 'matched',
+        observedAt: new Date(0),
+        finalUrl: 'https://cinefork.net/',
+      },
+      status: 'supported',
+    },
+    {
       id: 'cinemaos:cinemaos.in',
       canonicalDomain: 'cinemaos.in',
       aliases: [
@@ -125,43 +162,6 @@ export const deploymentSourceRegistry: SourceRegistryState = {
         outcome: 'matched',
         observedAt: new Date(0),
         finalUrl: 'https://cinemaos.in/',
-      },
-      status: 'supported',
-    },
-    {
-      id: 'cyneva:cyneva.space',
-      canonicalDomain: 'cyneva.space',
-      aliases: [],
-      fmhy: {
-        name: 'Cyneva',
-        section: '▷ Stream Aggregators',
-        tags: [],
-        firstSeenAt: new Date(0),
-        lastSeenAt: new Date(0),
-      },
-      family: {
-        id: 'cyneva',
-        confidence: 1,
-        evidence: [
-          {
-            type: 'script-signature',
-            fingerprint: 'cyneva-brand',
-          },
-          {
-            type: 'dom-shape',
-            fingerprint: 'cyneva-boot-skeleton',
-          },
-          {
-            type: 'asset-path',
-            value: 'cyneva-vite-client',
-          },
-        ],
-        lastProbedAt: new Date(0),
-      },
-      probe: {
-        outcome: 'matched',
-        observedAt: new Date(0),
-        finalUrl: 'https://cyneva.space/',
       },
       status: 'supported',
     },
@@ -298,14 +298,14 @@ export const deploymentSourceRegistry: SourceRegistryState = {
       observedAt: new Date(0),
     },
     {
-      sourceId: 'cinemaos:cinemaos.in',
+      sourceId: 'cinefork:cinefork.net',
       lastOutcome: 'healthy',
       recentSuccesses: 3,
       recentFailures: 0,
       observedAt: new Date(0),
     },
     {
-      sourceId: 'cyneva:cyneva.space',
+      sourceId: 'cinemaos:cinemaos.in',
       lastOutcome: 'healthy',
       recentSuccesses: 3,
       recentFailures: 0,
